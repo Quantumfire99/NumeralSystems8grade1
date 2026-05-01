@@ -1,0 +1,3930 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Системы счисления — Интерактивный курс информатики</title>
+<style>
+/* ===========================================================
+   ЦВЕТОВАЯ ПАЛИТРА И ПЕРЕМЕННЫЕ
+   =========================================================== */
+:root{
+  --bg-deep:#0a0e27;
+  --bg-mid:#141a3a;
+  --bg-soft:#1f2851;
+  --panel:#202a52;
+  --panel-2:#2a3568;
+  --gold:#ffd166;
+  --gold-soft:#fff3b0;
+  --text:#e8eaf6;
+  --text-dim:#9aa3c7;
+  --border:#3a4576;
+
+  /* Цвета систем */
+  --sys-10:#7ee787;   /* зелёный — десятичная */
+  --sys-2:#58a6ff;    /* синий-электрический — двоичная */
+  --sys-8:#ff9d54;    /* оранжевый-осьминог — восьмеричная */
+  --sys-16:#d2a8ff;   /* фиолетовый-палитра — 16-ричная */
+
+  --accent:#ff6b6b;
+  --success:#4ade80;
+  --error:#f87171;
+  --warn:#fbbf24;
+
+  --radius:14px;
+  --shadow-1:0 6px 24px rgba(0,0,0,.45);
+  --shadow-2:0 10px 40px rgba(0,0,0,.6);
+  --transition:.25s cubic-bezier(.4,0,.2,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;}
+body{
+  font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(ellipse at top, #1a2151 0%, var(--bg-deep) 60%),
+    var(--bg-deep);
+  color:var(--text);
+  line-height:1.6;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Анимированный звёздный фон (память — небо) */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.6), transparent),
+    radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,.4), transparent),
+    radial-gradient(2px 2px at 40% 80%, rgba(255,255,255,.35), transparent),
+    radial-gradient(1px 1px at 80% 20%, rgba(255,255,255,.5), transparent),
+    radial-gradient(1px 1px at 10% 60%, rgba(255,255,255,.3), transparent),
+    radial-gradient(2px 2px at 90% 90%, rgba(255,255,255,.4), transparent);
+  background-size:600px 600px;
+  pointer-events:none;
+  opacity:.5;
+  z-index:0;
+  animation:starShift 120s linear infinite;
+}
+@keyframes starShift{
+  from{background-position:0 0,0 0,0 0,0 0,0 0,0 0;}
+  to{background-position:600px 600px,-600px 600px,600px -600px,-600px -600px,300px 300px,-300px -300px;}
+}
+
+/* ===========================================================
+   ШАПКА И НАВИГАЦИЯ
+   =========================================================== */
+header.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,14,39,.85);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:12px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;
+}
+.brand{
+  display:flex;align-items:center;gap:12px;
+  font-size:1.1rem;font-weight:700;
+  color:var(--gold);
+}
+.brand-icon{
+  width:36px;height:36px;
+  background:linear-gradient(135deg, var(--gold) 0%, #ff9d54 100%);
+  border-radius:8px;
+  display:grid;place-items:center;
+  font-size:1.25rem;color:#1a1a2e;
+}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;}
+nav.tabs button{
+  background:transparent;
+  color:var(--text-dim);
+  border:1px solid transparent;
+  padding:8px 14px;
+  border-radius:10px;
+  font-size:.92rem;
+  cursor:pointer;
+  transition:var(--transition);
+  font-family:inherit;
+  display:flex;align-items:center;gap:6px;
+}
+nav.tabs button:hover{
+  color:var(--text);
+  background:rgba(255,255,255,.06);
+}
+nav.tabs button.active{
+  background:var(--panel);
+  color:var(--gold);
+  border-color:var(--border);
+}
+.progress-pill{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:.85rem;
+  color:var(--text-dim);
+  white-space:nowrap;
+}
+.progress-pill strong{color:var(--gold)}
+
+/* ===========================================================
+   ОСНОВНОЙ КОНТЕЙНЕР
+   =========================================================== */
+main{
+  position:relative;
+  z-index:1;
+  max-width:1280px;
+  margin:0 auto;
+  padding:32px 24px 80px;
+}
+section.view{display:none;animation:fadeIn .35s ease-out;}
+section.view.active{display:block;}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+h1,h2,h3,h4{font-weight:700;line-height:1.2;}
+h1{font-size:2.2rem;margin-bottom:12px;color:var(--gold);}
+h2{font-size:1.6rem;margin:24px 0 12px;color:var(--gold-soft);}
+h3{font-size:1.25rem;margin:20px 0 10px;color:var(--text);}
+p{margin:10px 0;color:var(--text);}
+.lead{font-size:1.1rem;color:var(--text-dim);margin-bottom:24px;}
+
+/* ===========================================================
+   КАРТОЧКИ
+   =========================================================== */
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:22px;
+  box-shadow:var(--shadow-1);
+  transition:var(--transition);
+}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-2);}
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));
+  gap:16px;
+}
+
+/* Карточки уроков на главной */
+.lesson-card{
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  display:flex;flex-direction:column;gap:8px;
+}
+.lesson-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg, var(--gold), var(--accent));
+  opacity:0;transition:var(--transition);
+}
+.lesson-card:hover::before{opacity:1}
+.lesson-num{
+  font-size:.75rem;text-transform:uppercase;
+  letter-spacing:1.5px;color:var(--gold);font-weight:600;
+}
+.lesson-title{font-size:1.05rem;font-weight:600;color:var(--text);}
+.lesson-desc{font-size:.9rem;color:var(--text-dim);}
+.lesson-status{
+  margin-top:auto;display:flex;align-items:center;gap:8px;
+  font-size:.82rem;color:var(--text-dim);
+}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--border);}
+.dot.done{background:var(--success);box-shadow:0 0 10px var(--success);}
+.dot.in-progress{background:var(--warn);box-shadow:0 0 10px var(--warn);}
+
+/* ===========================================================
+   КНОПКИ
+   =========================================================== */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--gold);
+  color:#1a1a2e;
+  border:none;
+  padding:12px 22px;
+  border-radius:10px;
+  font-weight:600;
+  font-size:.95rem;
+  cursor:pointer;
+  font-family:inherit;
+  transition:var(--transition);
+  text-decoration:none;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,209,102,.4);}
+.btn:active{transform:translateY(0);}
+.btn-secondary{
+  background:var(--panel-2);color:var(--text);
+  border:1px solid var(--border);
+}
+.btn-secondary:hover{background:var(--panel);box-shadow:none;}
+.btn-ghost{
+  background:transparent;color:var(--text);border:1px solid var(--border);
+}
+.btn-ghost:hover{background:rgba(255,255,255,.05);}
+.btn-danger{background:var(--error);color:white;}
+.btn-success{background:var(--success);color:#0a0e27;}
+
+/* ===========================================================
+   УРОКИ — общие стили
+   =========================================================== */
+.lesson-header{
+  display:flex;align-items:center;gap:16px;margin-bottom:24px;
+  padding-bottom:16px;border-bottom:1px solid var(--border);
+}
+.lesson-back{cursor:pointer;color:var(--gold);font-size:1rem;background:none;border:none;font-family:inherit;}
+.lesson-back:hover{text-decoration:underline;}
+.lesson-content{display:grid;gap:24px;}
+.lesson-section{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+}
+.callout{
+  border-left:4px solid var(--gold);
+  background:rgba(255,209,102,.08);
+  padding:14px 18px;
+  border-radius:8px;
+  margin:14px 0;
+}
+.callout.tip{border-color:var(--success);background:rgba(74,222,128,.08);}
+.callout.warn{border-color:var(--warn);background:rgba(251,191,36,.08);}
+.callout.mnemo{
+  border-color:var(--accent);background:rgba(255,107,107,.08);
+  display:flex;gap:12px;align-items:flex-start;
+}
+.mnemo-icon{font-size:2rem;line-height:1;}
+
+/* Цветовое кодирование систем */
+.s-10{color:var(--sys-10);}
+.s-2{color:var(--sys-2);}
+.s-8{color:var(--sys-8);}
+.s-16{color:var(--sys-16);}
+.bg-10{background:rgba(126,231,135,.15);border-color:var(--sys-10)!important;}
+.bg-2{background:rgba(88,166,255,.15);border-color:var(--sys-2)!important;}
+.bg-8{background:rgba(255,157,84,.15);border-color:var(--sys-8)!important;}
+.bg-16{background:rgba(210,168,255,.15);border-color:var(--sys-16)!important;}
+
+/* Инпуты и поля */
+input[type="text"],input[type="number"]{
+  background:var(--bg-soft);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 14px;
+  font-size:1rem;
+  font-family:'Fira Code', 'Consolas', monospace;
+  transition:var(--transition);
+}
+input[type="text"]:focus,input[type="number"]:focus{
+  outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,209,102,.2);
+}
+.input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0;}
+.input-row label{color:var(--text-dim);font-size:.95rem;}
+
+/* Моноширинная запись чисел */
+.num{font-family:'Fira Code','Consolas',monospace;font-weight:600;}
+.num-big{font-size:2rem;letter-spacing:2px;}
+
+/* Таблицы */
+table.std{border-collapse:collapse;width:100%;margin:14px 0;}
+table.std th,table.std td{
+  border:1px solid var(--border);
+  padding:10px 12px;text-align:center;
+  font-family:'Fira Code',monospace;
+}
+table.std th{background:var(--panel-2);color:var(--gold);font-weight:600;}
+table.std tr:hover td{background:rgba(255,255,255,.03);}
+
+/* ===========================================================
+   ИНТЕРАКТИВНЫЕ ВИДЖЕТЫ
+   =========================================================== */
+.bit-row{display:flex;gap:8px;justify-content:center;margin:18px 0;flex-wrap:wrap;}
+.bit{
+  width:60px;height:80px;
+  background:var(--bg-soft);
+  border:2px solid var(--border);
+  border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;
+  transition:var(--transition);
+  user-select:none;
+  position:relative;
+}
+.bit-value{
+  font-size:1.6rem;font-weight:700;
+  font-family:'Fira Code',monospace;
+  color:var(--text-dim);
+}
+.bit-weight{
+  font-size:.7rem;color:var(--text-dim);
+  position:absolute;bottom:6px;
+}
+.bit.on{
+  background:linear-gradient(180deg,#1e3a8a,#3b82f6);
+  border-color:#60a5fa;
+  box-shadow:0 0 18px rgba(96,165,250,.6);
+}
+.bit.on .bit-value{color:#fff;}
+.bit.on .bit-weight{color:#dbeafe;}
+.bit:hover{transform:translateY(-2px);}
+
+.lamp-row{display:flex;gap:14px;justify-content:center;margin:22px 0;flex-wrap:wrap;}
+.lamp{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  cursor:pointer;user-select:none;
+}
+.lamp-bulb{
+  width:54px;height:64px;
+  background:radial-gradient(circle at 50% 35%,#444 30%, #222 70%);
+  border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
+  border:2px solid #555;
+  position:relative;
+  transition:var(--transition);
+}
+.lamp-bulb::after{
+  content:'';position:absolute;left:50%;bottom:-6px;
+  transform:translateX(-50%);
+  width:24px;height:8px;background:#444;
+  border-radius:0 0 4px 4px;
+}
+.lamp.on .lamp-bulb{
+  background:radial-gradient(circle at 50% 35%, #fff8b0 20%, #ffd166 70%);
+  box-shadow:0 0 30px #ffd166, 0 0 60px rgba(255,209,102,.5);
+  border-color:#ffd166;
+}
+.lamp-label{font-family:'Fira Code',monospace;font-weight:700;font-size:1.1rem;}
+
+/* Переключатель/выключатель */
+.switch{
+  position:relative;width:48px;height:26px;
+  background:var(--bg-soft);border:2px solid var(--border);
+  border-radius:14px;cursor:pointer;transition:var(--transition);
+}
+.switch::before{
+  content:'';position:absolute;top:1px;left:1px;
+  width:18px;height:18px;background:#fff;border-radius:50%;
+  transition:var(--transition);
+}
+.switch.on{background:var(--sys-2);border-color:var(--sys-2);}
+.switch.on::before{left:25px;}
+
+/* ===========================================================
+   ШАГОВАЯ АНИМАЦИЯ ДЕЛЕНИЯ
+   =========================================================== */
+.division-table{
+  display:grid;
+  grid-template-columns:auto auto auto auto;
+  gap:0;
+  font-family:'Fira Code',monospace;
+  font-size:1.05rem;
+  margin:16px auto;
+  width:fit-content;
+}
+.division-table > div{
+  padding:6px 12px;
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.division-table .header{background:var(--panel-2);color:var(--gold);font-weight:700;text-align:center;}
+.division-row{display:contents;}
+.division-row .quotient{color:var(--text);}
+.division-row .divisor{color:var(--text-dim);}
+.division-row .remainder{color:var(--sys-2);font-weight:700;}
+.read-direction{
+  text-align:center;color:var(--gold);margin-top:14px;font-style:italic;
+}
+
+/* ===========================================================
+   ТРЕНАЖЁР
+   =========================================================== */
+.trainer-stats{
+  display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:16px 0 24px;
+}
+.stat-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;padding:12px 18px;
+  text-align:center;min-width:120px;
+}
+.stat-num{font-size:1.8rem;font-weight:700;color:var(--gold);}
+.stat-label{font-size:.8rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+
+.task-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:24px;margin:18px 0;
+}
+.task-q{font-size:1.3rem;margin:14px 0;font-family:'Fira Code',monospace;}
+.task-feedback{
+  margin-top:14px;padding:12px;border-radius:8px;
+  display:none;font-weight:500;
+}
+.task-feedback.show{display:block;}
+.task-feedback.correct{background:rgba(74,222,128,.15);border:1px solid var(--success);color:var(--success);}
+.task-feedback.wrong{background:rgba(248,113,113,.15);border:1px solid var(--error);color:var(--error);}
+.task-feedback.hint{background:rgba(251,191,36,.1);border:1px solid var(--warn);color:var(--warn);}
+
+/* ===========================================================
+   3D-ДВОРЕЦ
+   =========================================================== */
+#palace-canvas-wrap{
+  position:relative;
+  width:100%;height:560px;
+  border-radius:var(--radius);
+  overflow:hidden;
+  background:#000;
+  border:1px solid var(--border);
+}
+#palace-canvas{display:block;width:100%;height:100%;}
+.palace-hud{
+  position:absolute;left:14px;top:14px;
+  background:rgba(10,14,39,.75);backdrop-filter:blur(8px);
+  padding:12px 16px;border-radius:10px;
+  font-size:.85rem;color:var(--text);
+  border:1px solid var(--border);
+  pointer-events:none;
+  max-width:300px;
+}
+.palace-hud kbd{
+  background:var(--panel-2);border:1px solid var(--border);
+  padding:2px 6px;border-radius:4px;font-family:'Fira Code',monospace;
+  font-size:.78rem;
+}
+.palace-tooltip{
+  position:absolute;
+  background:rgba(10,14,39,.95);backdrop-filter:blur(10px);
+  border:1px solid var(--gold);
+  padding:14px 16px;border-radius:10px;
+  max-width:340px;font-size:.9rem;
+  pointer-events:none;
+  display:none;
+  box-shadow:0 6px 24px rgba(0,0,0,.6);
+  z-index:10;
+}
+.palace-tooltip.show{display:block;}
+.palace-tooltip h4{color:var(--gold);margin-bottom:6px;}
+.palace-start-overlay{
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:rgba(10,14,39,.9);text-align:center;cursor:pointer;
+  z-index:5;
+}
+.palace-start-overlay h3{color:var(--gold);font-size:1.4rem;margin-bottom:10px;}
+
+/* ===========================================================
+   ШПАРГАЛКА
+   =========================================================== */
+.flip-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;
+}
+.flip-card{
+  perspective:1000px;height:240px;cursor:pointer;
+}
+.flip-inner{
+  position:relative;width:100%;height:100%;
+  transition:transform .6s;transform-style:preserve-3d;
+}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+.flip-face{
+  position:absolute;width:100%;height:100%;backface-visibility:hidden;
+  border-radius:var(--radius);padding:18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;border:1px solid var(--border);
+}
+.flip-front{background:var(--panel);}
+.flip-back{background:var(--panel-2);transform:rotateY(180deg);}
+.flip-icon{font-size:3rem;margin-bottom:10px;}
+.flip-title{font-size:1.05rem;font-weight:600;color:var(--gold);}
+.flip-content{font-size:.92rem;color:var(--text);}
+
+/* ===========================================================
+   АНИМАЦИИ-ХЕЛПЕРЫ
+   =========================================================== */
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:.7;transform:scale(1.05);}
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  25%{transform:translateX(-4px);}
+  75%{transform:translateX(4px);}
+}
+@keyframes pop-in{
+  0%{transform:scale(0);opacity:0;}
+  60%{transform:scale(1.15);}
+  100%{transform:scale(1);opacity:1;}
+}
+.pulse{animation:pulse 1.4s ease-in-out infinite;}
+.shake{animation:shake .3s;}
+.pop-in{animation:pop-in .4s cubic-bezier(.34,1.56,.64,1) both;}
+
+/* Подсветка текущего разряда */
+.digit-highlight{
+  display:inline-block;
+  padding:4px 10px;border-radius:6px;
+  font-family:'Fira Code',monospace;font-weight:700;
+  margin:0 2px;
+}
+.digit-highlight.hi{background:var(--gold);color:#1a1a2e;animation:pop-in .35s;}
+
+/* Адаптивность */
+@media (max-width:780px){
+  h1{font-size:1.7rem;}
+  nav.tabs button{padding:6px 10px;font-size:.85rem;}
+  .lesson-card{padding:16px;}
+  #palace-canvas-wrap{height:420px;}
+}
+
+/* Тонкие скроллбары */
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:var(--bg-deep);}
+::-webkit-scrollbar-thumb{background:var(--panel-2);border-radius:5px;}
+::-webkit-scrollbar-thumb:hover{background:var(--border);}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">⚙</div>
+    <div>Системы счисления — Курс 8 класса</div>
+  </div>
+  <nav class="tabs" id="mainTabs">
+    <button data-view="home" class="active">🏰 Главная</button>
+    <button data-view="lessons">📚 Уроки</button>
+    <button data-view="palace">🏛 Дворец памяти</button>
+    <button data-view="trainer">🎯 Тренажёр</button>
+    <button data-view="exam">🎓 Экзамен</button>
+    <button data-view="cheatsheet">📋 Шпаргалка</button>
+  </nav>
+  <div class="progress-pill">
+    Прогресс: <strong id="progressLabel">0/10</strong>
+  </div>
+</header>
+
+<main>
+  <!-- ГЛАВНАЯ -->
+  <section class="view active" id="view-home"></section>
+
+  <!-- УРОКИ (HUB + индивидуальные уроки) -->
+  <section class="view" id="view-lessons"></section>
+
+  <!-- 3D-ДВОРЕЦ -->
+  <section class="view" id="view-palace"></section>
+
+  <!-- ТРЕНАЖЁР -->
+  <section class="view" id="view-trainer"></section>
+
+  <!-- ЭКЗАМЕН -->
+  <section class="view" id="view-exam"></section>
+
+  <!-- ШПАРГАЛКА -->
+  <section class="view" id="view-cheatsheet"></section>
+</main>
+
+<!-- Three.js для 3D-дворца -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+/* ============================================================
+   ПРИЛОЖЕНИЕ: state, persistence, navigation
+   ============================================================ */
+const STORAGE_KEY = 'numeral_systems_progress_v1';
+
+const State = {
+  progress: {
+    lessonsDone: {},      // {lessonId: true}
+    trainerStats: { correct: 0, wrong: 0, byType: {} },
+    examBest: null,        // { score, total, date }
+  },
+  load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) Object.assign(this.progress, JSON.parse(raw));
+    }catch(e){console.warn('load failed', e);}
+  },
+  save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(this.progress)); }
+    catch(e){console.warn('save failed', e);}
+  },
+  markLesson(id){ this.progress.lessonsDone[id] = true; this.save(); refreshProgressLabel(); },
+  reset(){
+    this.progress = { lessonsDone:{}, trainerStats:{ correct:0, wrong:0, byType:{} }, examBest:null };
+    this.save();
+  }
+};
+
+function refreshProgressLabel(){
+  const done = Object.keys(State.progress.lessonsDone).length;
+  document.getElementById('progressLabel').textContent = `${done}/10`;
+}
+
+// Навигация по вкладкам
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+  const target = document.getElementById('view-'+name);
+  if(target) target.classList.add('active');
+  const btn = document.querySelector(`nav.tabs button[data-view="${name}"]`);
+  if(btn) btn.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.getElementById('mainTabs').addEventListener('click', e=>{
+  if(e.target.tagName === 'BUTTON' && e.target.dataset.view){
+    const v = e.target.dataset.view;
+    // Перерисовываем разделы, которые зависят от прогресса
+    if(v === 'home') renderHome();
+    if(v === 'lessons') renderLessonsHub();
+    if(v === 'cheatsheet') renderCheatsheet();
+    showView(v);
+  }
+});
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+function el(tag, attrs = {}, children = []){
+  const e = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==='class') e.className = v;
+    else if(k==='style') e.setAttribute('style', v);
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if(k==='html') e.innerHTML = v;
+    else e.setAttribute(k, v);
+  }
+  (Array.isArray(children) ? children : [children]).forEach(c=>{
+    if(c==null) return;
+    e.appendChild(typeof c==='string' ? document.createTextNode(c) : c);
+  });
+  return e;
+}
+
+// Перевод чисел
+function toBase(n, base){
+  if(n===0) return '0';
+  let s = '';
+  const digits = '0123456789ABCDEF';
+  let x = Math.abs(n);
+  while(x>0){ s = digits[x%base] + s; x = Math.floor(x/base); }
+  return (n<0?'-':'') + s;
+}
+function fromBase(str, base){
+  return parseInt(str, base);
+}
+
+// Случайное целое
+function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ — далее каждый модуль монтирует свой UI
+   ============================================================ */
+/* ============================================================
+   КАТАЛОГ УРОКОВ
+   ============================================================ */
+const Lessons = [
+  { id:1,  title:'История систем счисления', icon:'📜', desc:'От иероглифов до индо-арабских цифр', render:null },
+  { id:2,  title:'Позиционные и непозиционные', icon:'⚖️', desc:'Почему «X» и «10» работают по-разному', render:null },
+  { id:3,  title:'Основание и алфавит', icon:'🔤', desc:'Развёрнутая запись числа', render:null },
+  { id:4,  title:'Десятичная система', icon:'🖐️', desc:'Наша знакомая — глубже, чем кажется', render:null },
+  { id:5,  title:'Двоичная система', icon:'💡', desc:'Почему компьютер любит две цифры', render:null },
+  { id:6,  title:'Перевод 10 → 2', icon:'➗', desc:'Метод деления столбиком', render:null },
+  { id:7,  title:'Перевод 2 → 10', icon:'⚖️', desc:'Веса разрядов и сумма', render:null },
+  { id:8,  title:'Восьмеричная и 16-ричная', icon:'🐙', desc:'Компактная запись битов', render:null },
+  { id:9,  title:'Триады и тетрады', icon:'🎯', desc:'Молниеносный перевод 2↔8↔16', render:null },
+  { id:10, title:'Двоичная арифметика', icon:'🧮', desc:'Сложение, вычитание, умножение', render:null },
+];
+
+/* ============================================================
+   ГЛАВНАЯ СТРАНИЦА
+   ============================================================ */
+function renderHome(){
+  const root = document.getElementById('view-home');
+  const done = Object.keys(State.progress.lessonsDone).length;
+  const examBest = State.progress.examBest;
+
+  root.innerHTML = '';
+  root.appendChild(el('div', {class:'lesson-content'}, [
+    // Hero
+    el('div', {class:'card', style:'background:linear-gradient(135deg, #1a2151 0%, #2a3568 50%, #3d2a68 100%);border:1px solid var(--gold);'}, [
+      el('h1', {}, '🏰 Дворец систем счисления'),
+      el('p', {class:'lead'}, 'Интерактивный курс по информатике для 8 класса. Пройди 10 уроков, изучи 3D-дворец памяти, реши задачи в тренажёре и сдай экзамен.'),
+      el('div', {style:'display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;'}, [
+        el('button', {class:'btn', onclick:()=>{ showView('lessons'); renderLessonsHub(); }}, [done>0 ? '▶ Продолжить обучение' : '▶ Начать курс']),
+        el('button', {class:'btn btn-secondary', onclick:()=>showView('palace')}, '🏛 В Дворец памяти'),
+        el('button', {class:'btn btn-ghost', onclick:()=>showView('cheatsheet')}, '📋 Шпаргалка'),
+      ]),
+    ]),
+
+    // Что внутри
+    el('div', {class:'card'}, [
+      el('h2', {}, 'Что внутри курса'),
+      el('div', {class:'card-grid', style:'margin-top:14px;'}, [
+        homeFeature('📚', '10 интерактивных уроков', 'История, теория, переводы, арифметика — с анимациями и виджетами для практики'),
+        homeFeature('🏛️', '3D Дворец памяти', 'Замок с четырьмя башнями — по одной на каждую систему счисления (10, 2, 8, 16). Прогуляйся внутри и закрепи мнемоники'),
+        homeFeature('🎯', 'Тренажёр задач', 'Бесконечный генератор примеров на перевод и арифметику с пошаговыми подсказками'),
+        homeFeature('🎓', 'Экзамен', '20 случайных заданий, оценка и сертификат по итогам'),
+        homeFeature('📋', 'Карточки-мнемоники', 'Запоминающиеся образы: лампочки, осьминог, палитра, шахматная доска'),
+        homeFeature('💾', 'Прогресс сохраняется', 'Все результаты остаются в браузере — можно вернуться позже'),
+      ]),
+    ]),
+
+    // Прогресс
+    el('div', {class:'card'}, [
+      el('h2', {}, 'Твой прогресс'),
+      el('div', {class:'trainer-stats'}, [
+        statCard(done, 'Уроков пройдено'),
+        statCard(State.progress.trainerStats.correct, 'Решено в тренажёре'),
+        statCard(examBest ? examBest.score+'/'+examBest.total : '—', 'Лучший экзамен'),
+      ]),
+      el('div', {style:'text-align:center;margin-top:16px;'}, [
+        el('button', {class:'btn btn-ghost', onclick:()=>{
+          if(confirm('Сбросить весь прогресс? Это действие нельзя отменить.')){
+            State.reset(); renderHome(); refreshProgressLabel();
+          }
+        }}, '↻ Сбросить прогресс'),
+      ]),
+    ]),
+
+    // Как учиться
+    el('div', {class:'card'}, [
+      el('h2', {}, 'Как учиться эффективно'),
+      el('div', {class:'callout mnemo'}, [
+        el('div', {class:'mnemo-icon'}, '🧠'),
+        el('div', {}, [
+          el('strong', {}, 'Метод дворца памяти'),
+          el('p', {}, 'Психологи давно знают: легче всего запоминается то, что мы можем «увидеть». В этом курсе каждой системе соответствует своя башня замка с уникальными ассоциациями. Прогулявшись по дворцу, ты буквально «положишь» правила в комнаты — и они будут вспоминаться сами собой.'),
+        ]),
+      ]),
+      el('div', {class:'callout tip'}, [
+        el('strong', {}, '💡 Совет: '),
+        'Пройди уроки по порядку, затем зайди во Дворец памяти и попробуй найти все мнемоники. После — реши 20–30 задач в тренажёре и только тогда сдавай экзамен.',
+      ]),
+    ]),
+  ]));
+}
+
+function homeFeature(icon, title, desc){
+  return el('div', {class:'card', style:'padding:16px;'}, [
+    el('div', {style:'font-size:2rem;margin-bottom:6px;'}, icon),
+    el('div', {style:'font-weight:600;color:var(--gold);margin-bottom:4px;'}, title),
+    el('div', {style:'font-size:.92rem;color:var(--text-dim);'}, desc),
+  ]);
+}
+
+function statCard(num, label){
+  return el('div', {class:'stat-card'}, [
+    el('div', {class:'stat-num'}, String(num)),
+    el('div', {class:'stat-label'}, label),
+  ]);
+}
+
+/* ============================================================
+   ХАБ УРОКОВ
+   ============================================================ */
+function renderLessonsHub(){
+  const root = document.getElementById('view-lessons');
+  root.innerHTML = '';
+  root.appendChild(el('div', {}, [
+    el('h1', {}, '📚 Уроки'),
+    el('p', {class:'lead'}, 'Десять интерактивных уроков по системам счисления. Можно проходить в любом порядке, но мы рекомендуем по очереди.'),
+    el('div', {class:'card-grid'}, Lessons.map(L => {
+      const done = State.progress.lessonsDone[L.id];
+      return el('div', {class:'card lesson-card', onclick:()=>openLesson(L.id)}, [
+        el('div', {class:'lesson-num'}, `Урок ${L.id}`),
+        el('div', {style:'font-size:2rem'}, L.icon),
+        el('div', {class:'lesson-title'}, L.title),
+        el('div', {class:'lesson-desc'}, L.desc),
+        el('div', {class:'lesson-status'}, [
+          el('span', {class:'dot ' + (done?'done':'')}),
+          el('span', {}, done ? 'Пройден ✓' : 'Не пройден'),
+        ]),
+      ]);
+    })),
+  ]));
+}
+
+function openLesson(id){
+  const L = Lessons.find(x=>x.id===id);
+  if(!L) return;
+  const root = document.getElementById('view-lessons');
+  root.innerHTML = '';
+
+  const header = el('div', {class:'lesson-header'}, [
+    el('button', {class:'lesson-back', onclick:renderLessonsHub}, '← Все уроки'),
+    el('div', {style:'font-size:1.7rem'}, L.icon),
+    el('div', {}, [
+      el('div', {class:'lesson-num'}, `Урок ${L.id}`),
+      el('h1', {style:'margin:0;font-size:1.5rem;'}, L.title),
+    ]),
+  ]);
+  root.appendChild(header);
+
+  const content = el('div', {class:'lesson-content'});
+  root.appendChild(content);
+
+  if(typeof L.render === 'function'){
+    L.render(content);
+  } else {
+    content.appendChild(el('div', {class:'card'}, [
+      el('p', {}, 'Этот урок ещё в разработке.'),
+    ]));
+  }
+
+  // Кнопка «Я понял урок»
+  content.appendChild(el('div', {class:'card', style:'text-align:center;'}, [
+    el('h3', {}, 'Как тебе урок?'),
+    el('p', {style:'color:var(--text-dim);'}, 'Отметь его пройденным, когда будешь уверен в материале.'),
+    el('div', {style:'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;'}, [
+      el('button', {class:'btn btn-success', onclick:()=>{
+        State.markLesson(L.id);
+        const next = Lessons.find(x=>x.id===L.id+1);
+        if(next){
+          if(confirm('Урок отмечен пройденным! Перейти к следующему?')) openLesson(next.id);
+          else renderLessonsHub();
+        } else {
+          alert('🎉 Поздравляем! Все 10 уроков пройдены. Теперь зайди во Дворец памяти и сдай экзамен.');
+          renderLessonsHub();
+        }
+      }}, '✓ Урок понятен'),
+      el('button', {class:'btn btn-ghost', onclick:renderLessonsHub}, 'Вернуться к списку'),
+    ]),
+  ]));
+}
+
+/* ============================================================
+   КОНВЕРТЕРЫ В ИСТОРИЧЕСКИЕ СИСТЕМЫ
+   ============================================================ */
+function toRoman(n){
+  if(n<=0||n>3999) return '—';
+  const map = [
+    ['M',1000],['CM',900],['D',500],['CD',400],
+    ['C',100],['XC',90],['L',50],['XL',40],
+    ['X',10],['IX',9],['V',5],['IV',4],['I',1]
+  ];
+  let r='';
+  for(const [s,v] of map){ while(n>=v){ r+=s; n-=v; } }
+  return r;
+}
+function toEgyptian(n){
+  if(n<=0||n>9999999) return '—';
+  const glyphs = [
+    [1000000,'𓁨'],[100000,'𓆐'],[10000,'𓂭'],
+    [1000,'𓆼'],[100,'𓍢'],[10,'𓎆'],[1,'𓏺']
+  ];
+  let r='';
+  for(const [v,g] of glyphs){
+    const c = Math.floor(n/v); n -= c*v;
+    r += g.repeat(c);
+  }
+  return r;
+}
+function toSlavic(n){
+  if(n<=0||n>999) return '—';
+  const ones = ['','А','В','Г','Д','Е','Ѕ','З','И','Ѳ'];
+  const tens = ['','І','К','Л','М','Н','Ѯ','О','П','Ч'];
+  const hundreds = ['','Р','С','Т','У','Ф','Х','Ѱ','Ѡ','Ц'];
+  const h = Math.floor(n/100), t = Math.floor((n%100)/10), o = n%10;
+  return '҃'+(hundreds[h]+tens[t]+ones[o]);
+}
+function toBabylonian(n){
+  if(n<=0||n>3599) return '—';
+  const big = Math.floor(n/60), small = n%60;
+  function chunk(x){
+    return '◁'.repeat(Math.floor(x/10)) + '𒁹'.repeat(x%10);
+  }
+  return big>0 ? chunk(big) + ' · ' + chunk(small) : chunk(small);
+}
+
+/* ============================================================
+   УРОК 1: ИСТОРИЯ СИСТЕМ СЧИСЛЕНИЯ
+   ============================================================ */
+Lessons[0].render = function(root){
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🌍 Зачем людям понадобились числа?'),
+    el('p', {}, 'Представь себе пастуха, у которого 30 овец. Как ему пересчитать стадо вечером? Как сказать соседу, что «у меня в два раза больше овец, чем у тебя»? Чтобы хранить и передавать количества, человечество тысячелетиями изобретало системы счисления — способы записывать числа.'),
+    el('p', {}, 'Каждая цивилизация выработала свою систему. Их можно разделить на два больших семейства:'),
+    el('div', {class:'card-grid', style:'margin-top:14px;'}, [
+      el('div', {class:'card bg-2'}, [
+        el('h3', {}, '📐 Позиционные'),
+        el('p', {html:'Значение цифры зависит от её <strong>позиции</strong>. В числе <span class="num">222</span> первая двойка означает 200, вторая — 20, третья — 2. Один и тот же символ играет разные роли.'}),
+        el('p', {style:'color:var(--text-dim);font-size:.9rem;'}, 'Примеры: индо-арабская (наша), вавилонская, двоичная.'),
+      ]),
+      el('div', {class:'card bg-8'}, [
+        el('h3', {}, '🔠 Непозиционные'),
+        el('p', {html:'Каждая цифра имеет <strong>фиксированное значение</strong> и складывается с соседями. В <span class="num">XXX</span> каждая X = 10, итого 30. Перестановка ничего не меняет.'}),
+        el('p', {style:'color:var(--text-dim);font-size:.9rem;'}, 'Примеры: египетская, римская, славянская.'),
+      ]),
+    ]),
+  ]));
+
+  // Временная шкала
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '⏳ Временная шкала систем счисления'),
+    el('p', {}, 'Прокатись взглядом по эпохам — увидишь, как менялся способ записи чисел:'),
+    el('div', {style:'position:relative;margin:30px 0;'}, [
+      el('div', {style:'position:absolute;left:0;right:0;top:50%;height:3px;background:linear-gradient(90deg, var(--sys-8), var(--gold), var(--sys-2));border-radius:2px;'}),
+      el('div', {style:'display:flex;justify-content:space-between;position:relative;z-index:1;gap:8px;flex-wrap:wrap;'},
+        [
+          {y:'~3000 до н.э.', who:'Египет', icon:'𓁨', color:'var(--sys-8)', desc:'Иероглифы для 1, 10, 100, 1000... Запись «миллиона» — фигура удивлённого человека 𓁨!'},
+          {y:'~2000 до н.э.', who:'Вавилон', icon:'𒁹', color:'#f7b955', desc:'Шестидесятиричная система. До сих пор: 60 минут в часе!'},
+          {y:'V век до н.э.', who:'Рим', icon:'Ⅻ', color:'var(--accent)', desc:'I, V, X, L, C, D, M — буквы алфавита. Часы и главы книг используют их и сейчас.'},
+          {y:'V век н.э.', who:'Индия', icon:'٠١٢', color:'var(--gold)', desc:'Изобретение нуля и десятичной позиционной системы — революция в математике!'},
+          {y:'X век', who:'Русь', icon:'А҃', color:'#9ec5e8', desc:'Кириллическая нумерация. Буквы под титлом ̃ обозначали числа.'},
+          {y:'XII век', who:'Европа', icon:'1234', color:'var(--sys-10)', desc:'Арабские купцы привозят индийскую систему. Сначала отвергают, но она побеждает.'},
+          {y:'XX век', who:'Компьютеры', icon:'01', color:'var(--sys-2)', desc:'Двоичная система — у транзистора два состояния: «есть ток» и «нет тока».'},
+        ].map(p => el('div', {
+          style:'flex:1;min-width:120px;text-align:center;padding:6px;'
+        }, [
+          el('div', {style:`font-size:2rem;margin-bottom:6px;color:${p.color};`}, p.icon),
+          el('div', {style:'width:14px;height:14px;border-radius:50%;background:'+p.color+';margin:0 auto 6px;border:3px solid var(--bg-deep);'}),
+          el('div', {style:'font-size:.7rem;color:var(--text-dim);'}, p.y),
+          el('div', {style:'font-size:.85rem;font-weight:600;'}, p.who),
+          el('div', {style:'font-size:.78rem;color:var(--text-dim);margin-top:6px;line-height:1.35;'}, p.desc),
+        ]))
+      ),
+    ]),
+  ]));
+
+  // Конвертер
+  const cId = 'l1c-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🔁 Машина времени для чисел'),
+    el('p', {}, 'Введи любое число от 1 до 3999 — увидишь, как его записали бы в разные эпохи:'),
+    el('div', {class:'input-row', style:'justify-content:center;'}, [
+      el('label', {for:cId}, 'Десятичное число:'),
+      el('input', {type:'number', id:cId, min:'1', max:'3999', value:'2024', style:'width:140px;font-size:1.2rem;text-align:center;'}),
+      el('button', {class:'btn btn-secondary', onclick:()=>{
+        document.getElementById(cId).value = randInt(1,3999);
+        document.getElementById(cId).dispatchEvent(new Event('input'));
+      }}, '🎲 Случайное'),
+    ]),
+    el('div', {class:'card-grid', style:'margin-top:16px;', id:cId+'-out'}),
+  ]));
+
+  setTimeout(()=>{
+    const inp = document.getElementById(cId);
+    const out = document.getElementById(cId+'-out');
+    function update(){
+      const n = parseInt(inp.value)||0;
+      out.innerHTML = '';
+      const cards = [
+        { label:'Древний Египет', icon:'𓁨', color:'var(--sys-8)', value:toEgyptian(n), note:'Иероглифы — каждый символ это разряд' },
+        { label:'Вавилон (60-ричная)', icon:'𒁹', color:'#f7b955', value:toBabylonian(n), note:'𒁹=1, ◁=10, точкой разделены 60-е' },
+        { label:'Древний Рим', icon:'Ⅻ', color:'var(--accent)', value:toRoman(n), note:'Буквы складываются (или вычитаются: IV=5−1)' },
+        { label:'Древняя Русь', icon:'А҃', color:'#9ec5e8', value:toSlavic(n), note:'Кириллические буквы под титлом' },
+        { label:'Современная (10)', icon:'🔢', color:'var(--sys-10)', value:String(n), note:'Позиция определяет значение' },
+        { label:'Двоичная (2)', icon:'💡', color:'var(--sys-2)', value:toBase(n,2), note:'Только 0 и 1 — язык компьютера' },
+      ];
+      cards.forEach(c=>{
+        out.appendChild(el('div', {class:'card pop-in', style:`border-color:${c.color};`}, [
+          el('div', {style:`color:${c.color};font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:1px;`}, c.label),
+          el('div', {style:`font-size:2rem;margin:8px 0;color:${c.color};`}, c.icon),
+          el('div', {class:'num num-big', style:'word-break:break-all;text-align:center;'}, c.value),
+          el('div', {style:'font-size:.8rem;color:var(--text-dim);margin-top:8px;'}, c.note),
+        ]));
+      });
+    }
+    inp.addEventListener('input', update);
+    update();
+  }, 50);
+
+  // Мнемоника
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🧠 Запоминаем'),
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '🏛'),
+      el('div', {}, [
+        el('strong', {}, 'Главная мысль урока:'),
+        el('p', {html:'Существуют разные способы записи одного и того же числа. Современная десятичная система — это <em>позиционная</em> система с основанием 10. Её преимущество — компактность и удобство арифметики.'}),
+      ]),
+    ]),
+    el('div', {class:'callout tip'}, [
+      el('strong', {}, '🔑 Ключевая идея: '),
+      el('span', {html:'В <strong>позиционной</strong> системе ОДНА цифра может означать разное (в зависимости от позиции). В <strong>непозиционной</strong> — каждая цифра имеет фиксированное значение.'}),
+    ]),
+  ]));
+
+  // Мини-тест
+  const quizId = 'l1q-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✅ Проверь себя'),
+    el('div', {id:quizId})
+  ]));
+  setTimeout(()=>{
+    const qroot = document.getElementById(quizId);
+    const q = [
+      { q:'Какая система счисления является позиционной?', opts:['Римская','Египетская','Десятичная','Славянская'], correct:2 },
+      { q:'Сколько базовых иероглифов в египетской системе?', opts:['10','7','60','2'], correct:1 },
+      { q:'В какой системе значение НЕ зависит от позиции цифры?', opts:['Двоичная','Десятичная','Римская','Все позиционные'], correct:2 },
+    ];
+    q.forEach((item, i)=>{
+      const card = el('div', {class:'task-card'}, [
+        el('div', {style:'font-weight:600;margin-bottom:10px;'}, `Вопрос ${i+1}. ${item.q}`),
+      ]);
+      item.opts.forEach((opt, idx) => card.appendChild(el('button', {
+        class:'btn btn-secondary',
+        style:'display:block;width:100%;text-align:left;margin:6px 0;',
+        onclick:(e)=>{
+          const buttons = card.querySelectorAll('button');
+          buttons.forEach(b=>b.disabled=true);
+          if(idx === item.correct){
+            e.target.style.background='var(--success)';
+            e.target.style.color='#0a0e27';
+          } else {
+            e.target.style.background='var(--error)';
+            e.target.style.color='#fff';
+            e.target.classList.add('shake');
+            buttons[item.correct].style.background='var(--success)';
+            buttons[item.correct].style.color='#0a0e27';
+          }
+        }
+      }, `${String.fromCharCode(65+idx)}. ${opt}`)));
+      qroot.appendChild(card);
+    });
+  }, 50);
+};
+
+/* ============================================================
+   ХЕЛПЕР: МИНИ-ВИКТОРИНА
+   ============================================================ */
+function buildQuiz(container, questions){
+  const root = typeof container === 'string' ? document.getElementById(container) : container;
+  questions.forEach((item, i)=>{
+    const card = el('div', {class:'task-card'}, [
+      el('div', {style:'font-weight:600;margin-bottom:10px;'}, `Вопрос ${i+1}. ${item.q}`),
+    ]);
+    item.opts.forEach((opt, idx) => card.appendChild(el('button', {
+      class:'btn btn-secondary',
+      style:'display:block;width:100%;text-align:left;margin:6px 0;',
+      onclick:(e)=>{
+        const buttons = card.querySelectorAll('button');
+        buttons.forEach(b=>b.disabled=true);
+        if(idx === item.correct){
+          e.target.style.background='var(--success)';
+          e.target.style.color='#0a0e27';
+        } else {
+          e.target.style.background='var(--error)';
+          e.target.style.color='#fff';
+          e.target.classList.add('shake');
+          buttons[item.correct].style.background='var(--success)';
+          buttons[item.correct].style.color='#0a0e27';
+        }
+        if(item.explain){
+          card.appendChild(el('div', {class:'callout tip', style:'margin-top:12px;'}, [
+            el('strong', {}, '💡 '),
+            el('span', {html:item.explain}),
+          ]));
+        }
+      }
+    }, `${String.fromCharCode(65+idx)}. ${opt}`)));
+    root.appendChild(card);
+  });
+}
+
+/* ============================================================
+   УРОК 2: ПОЗИЦИОННЫЕ И НЕПОЗИЦИОННЫЕ СИСТЕМЫ
+   ============================================================ */
+Lessons[1].render = function(root){
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '⚖️ Главное различие двух семейств'),
+    el('p', {html:'Все системы счисления делятся на две большие группы. Разница — в том, <strong>что определяет значение цифры</strong>.'}),
+    el('div', {class:'card-grid', style:'margin-top:14px;'}, [
+      el('div', {class:'card bg-2'}, [
+        el('h3', {}, '🎯 Позиционные'),
+        el('p', {html:'Значение цифры зависит от её <strong>позиции</strong> (разряда). Чем левее цифра — тем больше её «вес».'}),
+        el('p', {html:'Пример: <span class="num">555</span><br>'+
+          '<span class="digit-highlight" style="background:var(--sys-2);color:#fff;">5</span>×100 + '+
+          '<span class="digit-highlight" style="background:var(--sys-2);color:#fff;">5</span>×10 + '+
+          '<span class="digit-highlight" style="background:var(--sys-2);color:#fff;">5</span>×1 = 555'}),
+        el('p', {style:'color:var(--text-dim);'}, 'Одна и та же цифра 5 в трёх разных позициях даёт три разных значения.'),
+      ]),
+      el('div', {class:'card bg-8'}, [
+        el('h3', {}, '🧱 Непозиционные'),
+        el('p', {html:'Каждая цифра имеет <strong>фиксированное значение</strong>, которое не меняется. Число — сумма (или разность) этих значений.'}),
+        el('p', {html:'Пример: <span class="num">XXX</span><br>'+
+          '<span class="digit-highlight" style="background:var(--sys-8);color:#000;">X</span>=10 + '+
+          '<span class="digit-highlight" style="background:var(--sys-8);color:#000;">X</span>=10 + '+
+          '<span class="digit-highlight" style="background:var(--sys-8);color:#000;">X</span>=10 = 30'}),
+        el('p', {style:'color:var(--text-dim);'}, 'Каждый X всегда означает 10, как бы их ни переставляли.'),
+      ]),
+    ]),
+  ]));
+
+  // Эксперимент: меняем порядок и смотрим что происходит
+  const expId = 'l2-exp-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🧪 Эксперимент: меняем порядок цифр'),
+    el('p', {}, 'Кликай по цифрам, чтобы менять их порядок. Наблюдай, как меняется (или не меняется) число.'),
+    el('div', {style:'display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;', class:'exp-grid'}, [
+      // Десятичное
+      el('div', {class:'card bg-2', style:'text-align:center;'}, [
+        el('h3', {style:'color:var(--sys-2);'}, 'Позиционная: десятичная'),
+        el('p', {style:'font-size:.9rem;color:var(--text-dim);'}, 'Кликай по цифрам в любом порядке для составления числа из 1, 2, 3:'),
+        el('div', {id:expId+'-pos', class:'bit-row'}),
+        el('div', {style:'margin-top:14px;'}, [
+          el('span', {style:'color:var(--text-dim);'}, 'Значение: '),
+          el('span', {id:expId+'-pos-val', class:'num num-big', style:'color:var(--sys-2);'}, '0'),
+        ]),
+      ]),
+      // Римское
+      el('div', {class:'card bg-8', style:'text-align:center;'}, [
+        el('h3', {style:'color:var(--sys-8);'}, 'Непозиционная: римская'),
+        el('p', {style:'font-size:.9rem;color:var(--text-dim);'}, 'Кликай по символам I, V, X в любом порядке:'),
+        el('div', {id:expId+'-non', class:'bit-row'}),
+        el('div', {style:'margin-top:14px;'}, [
+          el('span', {style:'color:var(--text-dim);'}, 'Значение: '),
+          el('span', {id:expId+'-non-val', class:'num num-big', style:'color:var(--sys-8);'}, '0'),
+        ]),
+      ]),
+    ]),
+    el('div', {class:'callout warn'}, [
+      el('strong', {}, '👀 Заметь: '),
+      el('span', {html:'В позиционной системе перестановка цифр <strong>радикально меняет</strong> число (123 ≠ 321). В римской — порядок мало что меняет: XXX = XXX независимо от того, как «переставлять» одинаковые символы.'}),
+    ]),
+  ]));
+
+  setTimeout(()=>{
+    // Позиционная: 3 ячейки, каждая принимает 1, 2, 3
+    const pos = document.getElementById(expId+'-pos');
+    const posVal = document.getElementById(expId+'-pos-val');
+    const cells = [null, null, null];
+    function renderPos(){
+      pos.innerHTML='';
+      cells.forEach((d, i)=>{
+        const slot = el('div', {class:'bit'+(d!==null?' on':''), onclick:()=>{
+          const next = ((d??0) + 1) % 4;  // 0/1/2/3
+          cells[i] = next === 0 ? null : next;
+          renderPos();
+        }}, [
+          el('div', {class:'bit-value'}, d===null ? '·' : String(d)),
+          el('div', {class:'bit-weight'}, '×'+Math.pow(10,2-i)),
+        ]);
+        pos.appendChild(slot);
+      });
+      // Подсчёт
+      const filled = cells.map(d=>d??0);
+      const v = filled[0]*100 + filled[1]*10 + filled[2];
+      posVal.textContent = v + ' (= ' + filled.join('') + ')';
+    }
+    renderPos();
+
+    // Непозиционная: римские I, V, X — клик добавляет/убирает
+    const non = document.getElementById(expId+'-non');
+    const nonVal = document.getElementById(expId+'-non-val');
+    const items = [];  // массив символов
+    const pool = [{s:'I', v:1},{s:'V', v:5},{s:'X', v:10}];
+    function renderNon(){
+      non.innerHTML='';
+      // Текущее число
+      pool.forEach(p=>{
+        const count = items.filter(x=>x===p.s).length;
+        const card = el('div', {class:'bit'+(count>0?' on':''), onclick:()=>{
+          items.push(p.s);
+          if(items.filter(x=>x===p.s).length>4) items.splice(items.indexOf(p.s),1);
+          renderNon();
+        }}, [
+          el('div', {class:'bit-value'}, p.s),
+          el('div', {class:'bit-weight'}, '='+p.v+' ×'+count),
+        ]);
+        non.appendChild(card);
+      });
+      const total = items.reduce((s, sym)=>{
+        const found = pool.find(p=>p.s===sym);
+        return s + (found?found.v:0);
+      }, 0);
+      nonVal.textContent = total + ' (= ' + (items.length?items.join(''):'∅') + ')';
+    }
+    renderNon();
+  }, 50);
+
+  // Сравнительная таблица
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '📊 Сравнение двух семейств'),
+    el('table', {class:'std'}, [
+      el('thead', {}, [
+        el('tr', {}, [
+          el('th', {}, 'Свойство'),
+          el('th', {style:'color:var(--sys-2);'}, 'Позиционные'),
+          el('th', {style:'color:var(--sys-8);'}, 'Непозиционные'),
+        ])
+      ]),
+      el('tbody', {}, [
+        ['Что определяет значение','Позиция (разряд) и сама цифра','Только символ — позиция не важна'],
+        ['Запись больших чисел','Компактная','Громоздкая'],
+        ['Удобство арифметики','Высокое (умеем «в столбик»)','Низкое'],
+        ['Нужен ли ноль?','Да, обязательно','Нет, обходимся без него'],
+        ['Примеры','10-чная, 2-чная, 8-чная, 16-чная','Римская, египетская, славянская'],
+      ].map(row => el('tr', {}, row.map(c=>el('td', {style:'text-align:left;'}, c))))
+    ]),
+  ]));
+
+  // Мнемоника
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '🏛'),
+      el('div', {}, [
+        el('strong', {}, 'Запомни через образ:'),
+        el('p', {html:'<strong>Позиционная</strong> система — это <em>пьедестал почёта</em>: одно и то же место (разряд) — одна высота (вес). Цифра в крайней правой позиции получает «бронзу» (вес 1), посередине — «серебро» (10), слева — «золото» (100)…'}),
+        el('p', {html:'<strong>Непозиционная</strong> система — это <em>мешок монет</em>: каждая монета имеет свой номинал, который не меняется от того, в каком кармане ты её носишь. X — это всегда «червонец», V — «пятёрка».'}),
+      ]),
+    ]),
+  ]));
+
+  // Тест
+  const qId2 = 'l2q-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✅ Проверь себя'),
+    el('div', {id:qId2})
+  ]));
+  setTimeout(()=>{
+    const qroot = document.getElementById(qId2);
+    const q = [
+      { q:'В числе 343 цифра «3» встречается дважды. Эти две тройки означают одно и то же?', opts:['Да, обе равны 3','Нет: левая = 300, правая = 3','Зависит от системы','Они равны только если позиции одинаковые'], correct:1 },
+      { q:'Что записывает число 24 в римской системе?', opts:['XXIIII','XXIV','IVXX','XX4'], correct:1 },
+      { q:'Почему позиционные системы вытеснили непозиционные?', opts:['Они компактнее и удобнее для счёта','Они красивее','Они придуманы позже','Они не нуждаются в нуле'], correct:0 },
+    ];
+    q.forEach((item, i)=>{
+      const card = el('div', {class:'task-card'}, [
+        el('div', {style:'font-weight:600;margin-bottom:10px;'}, `Вопрос ${i+1}. ${item.q}`),
+      ]);
+      item.opts.forEach((opt, idx) => card.appendChild(el('button', {
+        class:'btn btn-secondary',
+        style:'display:block;width:100%;text-align:left;margin:6px 0;',
+        onclick:(e)=>{
+          const buttons = card.querySelectorAll('button');
+          buttons.forEach(b=>b.disabled=true);
+          if(idx === item.correct){
+            e.target.style.background='var(--success)';
+            e.target.style.color='#0a0e27';
+          } else {
+            e.target.style.background='var(--error)';
+            e.target.style.color='#fff';
+            e.target.classList.add('shake');
+            buttons[item.correct].style.background='var(--success)';
+            buttons[item.correct].style.color='#0a0e27';
+          }
+        }
+      }, `${String.fromCharCode(65+idx)}. ${opt}`)));
+      qroot.appendChild(card);
+    });
+  }, 50);
+};
+
+/* ============================================================
+   УРОК 3: ОСНОВАНИЕ И АЛФАВИТ
+   ============================================================ */
+Lessons[2].render = function(root){
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '📐 Основание системы счисления'),
+    el('p', {html:'<strong>Основание</strong> (или <strong>база</strong>) системы счисления — это <strong>количество цифр</strong> в её алфавите. Обозначается обычно буквой <span class="num">q</span>.'}),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card bg-10', style:'text-align:center;'}, [
+        el('div', {style:'font-size:3rem;color:var(--sys-10);'}, '10'),
+        el('div', {style:'color:var(--sys-10);font-weight:700;font-size:1.1rem;'}, 'Десятичная'),
+        el('div', {style:'font-family:monospace;margin-top:6px;'}, '0 1 2 3 4 5 6 7 8 9'),
+        el('div', {style:'color:var(--text-dim);font-size:.85rem;margin-top:6px;'}, '10 цифр'),
+      ]),
+      el('div', {class:'card bg-2', style:'text-align:center;'}, [
+        el('div', {style:'font-size:3rem;color:var(--sys-2);'}, '2'),
+        el('div', {style:'color:var(--sys-2);font-weight:700;font-size:1.1rem;'}, 'Двоичная'),
+        el('div', {style:'font-family:monospace;margin-top:6px;'}, '0 1'),
+        el('div', {style:'color:var(--text-dim);font-size:.85rem;margin-top:6px;'}, '2 цифры'),
+      ]),
+      el('div', {class:'card bg-8', style:'text-align:center;'}, [
+        el('div', {style:'font-size:3rem;color:var(--sys-8);'}, '8'),
+        el('div', {style:'color:var(--sys-8);font-weight:700;font-size:1.1rem;'}, 'Восьмеричная'),
+        el('div', {style:'font-family:monospace;margin-top:6px;'}, '0 1 2 3 4 5 6 7'),
+        el('div', {style:'color:var(--text-dim);font-size:.85rem;margin-top:6px;'}, '8 цифр'),
+      ]),
+      el('div', {class:'card bg-16', style:'text-align:center;'}, [
+        el('div', {style:'font-size:3rem;color:var(--sys-16);'}, '16'),
+        el('div', {style:'color:var(--sys-16);font-weight:700;font-size:1.1rem;'}, 'Шестнадцатеричная'),
+        el('div', {style:'font-family:monospace;margin-top:6px;'}, '0 1 2 3 4 5 6 7 8 9 A B C D E F'),
+        el('div', {style:'color:var(--text-dim);font-size:.85rem;margin-top:6px;'}, '16 цифр'),
+      ]),
+    ]),
+    el('div', {class:'callout tip'}, [
+      el('strong', {}, '🔑 Запомни: '),
+      el('span', {html:'Для записи в системе счисления с основанием <span class="num">q</span> нужны цифры <span class="num">0, 1, 2, ..., q−1</span>. Цифры со значением больше или равно <span class="num">q</span> в этой системе НЕ используются. Например, в восьмеричной нет цифр 8 и 9.'}),
+    ]),
+  ]));
+
+  // Развёрнутая запись
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '📝 Развёрнутая запись числа'),
+    el('p', {html:'Любое число в позиционной системе можно записать в виде суммы произведений цифр на степени основания:'}),
+    el('div', {class:'callout', style:'text-align:center;font-size:1.2rem;font-family:monospace;'}, [
+      el('div', {style:'color:var(--gold);font-size:1.4rem;'}, 'A = aₙ·qⁿ + aₙ₋₁·qⁿ⁻¹ + ... + a₁·q¹ + a₀·q⁰'),
+      el('div', {style:'margin-top:8px;color:var(--text-dim);font-size:.9rem;'}, 'aᵢ — цифры числа, q — основание системы, n — номер старшего разряда'),
+    ]),
+    el('p', {html:'Пример для десятичного числа <span class="num s-10">3725</span>:'}),
+    el('div', {style:'text-align:center;margin:16px 0;font-family:monospace;font-size:1.3rem;line-height:2;'}, [
+      el('div', {html:'<span class="digit-highlight" style="background:var(--sys-10);color:#0a0e27;">3</span>·10³ + <span class="digit-highlight" style="background:var(--sys-10);color:#0a0e27;">7</span>·10² + <span class="digit-highlight" style="background:var(--sys-10);color:#0a0e27;">2</span>·10¹ + <span class="digit-highlight" style="background:var(--sys-10);color:#0a0e27;">5</span>·10⁰'}),
+      el('div', {style:'color:var(--gold);'}, '= 3000 + 700 + 20 + 5 = 3725'),
+    ]),
+  ]));
+
+  // Интерактивный разлагатель
+  const dId = 'l3-d-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🧩 Разложи число по разрядам'),
+    el('p', {}, 'Введи десятичное число — увидишь его развёрнутую запись с подсветкой каждого разряда:'),
+    el('div', {class:'input-row', style:'justify-content:center;'}, [
+      el('label', {for:dId}, 'Число:'),
+      el('input', {type:'number', id:dId, min:'1', max:'999999', value:'2024', style:'width:160px;font-size:1.3rem;text-align:center;'}),
+    ]),
+    el('div', {id:dId+'-out', style:'margin-top:16px;text-align:center;font-family:monospace;'}),
+  ]));
+  setTimeout(()=>{
+    const inp = document.getElementById(dId);
+    const out = document.getElementById(dId+'-out');
+    function update(){
+      const n = parseInt(inp.value)||0;
+      const str = String(n);
+      out.innerHTML='';
+      // Цветные разряды
+      const colors = ['#ff6b6b','#fbbf24','#4ade80','#58a6ff','#d2a8ff','#ff9d54'];
+      const digitsRow = el('div', {style:'font-size:2.5rem;margin-bottom:12px;letter-spacing:8px;'});
+      str.split('').forEach((d,i)=>{
+        const power = str.length-1-i;
+        digitsRow.appendChild(el('span', {
+          class:'digit-highlight',
+          style:`background:${colors[power%colors.length]};color:#0a0e27;`,
+        }, d));
+      });
+      out.appendChild(digitsRow);
+
+      const eq = el('div', {style:'font-size:1.1rem;line-height:2;'});
+      const parts = [];
+      str.split('').forEach((d,i)=>{
+        const power = str.length-1-i;
+        const color = colors[power%colors.length];
+        parts.push(`<span style="color:${color};font-weight:700;">${d}</span>·10<sup>${power}</sup>`);
+      });
+      eq.innerHTML = parts.join(' + ');
+      out.appendChild(eq);
+
+      const sums = el('div', {style:'font-size:1.05rem;color:var(--text-dim);margin-top:8px;'});
+      const sumParts = [];
+      str.split('').forEach((d,i)=>{
+        const power = str.length-1-i;
+        const value = parseInt(d) * Math.pow(10, power);
+        const color = colors[power%colors.length];
+        sumParts.push(`<span style="color:${color};">${value}</span>`);
+      });
+      sums.innerHTML = sumParts.join(' + ') + ' = <span style="color:var(--gold);font-weight:700;">' + n + '</span>';
+      out.appendChild(sums);
+    }
+    inp.addEventListener('input', update);
+    update();
+  }, 50);
+
+  // Запись основания снизу
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🔖 Как обозначают, в какой системе записано число'),
+    el('p', {html:'Чтобы было понятно, в какой системе записано число, основание пишут <strong>в виде нижнего индекса</strong>:'}),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {class:'num num-big'}, [
+          el('span', {}, '101'),
+          el('sub', {style:'color:var(--sys-2);font-size:1rem;'}, '2'),
+        ]),
+        el('div', {style:'color:var(--text-dim);margin-top:6px;'}, 'двоичное число «один-ноль-один»'),
+        el('div', {style:'color:var(--gold);'}, '= 5 в десятичной'),
+      ]),
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {class:'num num-big'}, [
+          el('span', {}, '101'),
+          el('sub', {style:'color:var(--sys-10);font-size:1rem;'}, '10'),
+        ]),
+        el('div', {style:'color:var(--text-dim);margin-top:6px;'}, 'десятичное «сто один»'),
+        el('div', {style:'color:var(--gold);'}, '= 101'),
+      ]),
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {class:'num num-big'}, [
+          el('span', {}, '101'),
+          el('sub', {style:'color:var(--sys-16);font-size:1rem;'}, '16'),
+        ]),
+        el('div', {style:'color:var(--text-dim);margin-top:6px;'}, 'шестнадцатеричное'),
+        el('div', {style:'color:var(--gold);'}, '= 257 в десятичной'),
+      ]),
+    ]),
+    el('div', {class:'callout warn'}, [
+      el('strong', {}, '⚠️ Важно: '),
+      'Запись 101 без указания системы — неоднозначна. Всегда смотри на индекс!',
+    ]),
+  ]));
+
+  // Мнемоника
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '🎚'),
+      el('div', {}, [
+        el('strong', {}, 'Мнемоника:'),
+        el('p', {html:'Представь стопку коробок: справа — самая маленькая (q⁰=1), слева — каждая следующая в q раз больше предыдущей. В каждую коробку кладёшь цифру из алфавита (от 0 до q−1). Сумма «коробок-с-цифрами» — это и есть твоё число.'}),
+      ]),
+    ]),
+  ]));
+
+  // Тест
+  const qId3 = 'l3q-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✅ Проверь себя'),
+    el('div', {id:qId3})
+  ]));
+  setTimeout(()=>{
+    buildQuiz(qId3, [
+      { q:'Сколько цифр в алфавите системы с основанием 5?', opts:['4','5','6','10'], correct:1, explain:'Цифры от 0 до q−1, то есть от 0 до 4. Всего 5 цифр.' },
+      { q:'Какая запись НЕВОЗМОЖНА в восьмеричной системе?', opts:['7777','1234','5678','107'], correct:2, explain:'В 8-ричной нет цифры 8 — алфавит только 0–7. Поэтому «5678» в ней невозможна.' },
+      { q:'Развёрнутая запись числа 256₁₀ это:', opts:['2·100 + 5·10 + 6·1','2·10² + 5·10¹ + 6·10⁰','2+5+6','256·10⁰'], correct:1, explain:'Оба варианта A и B математически верны, но «развёрнутая запись» требует именно через степени основания: aᵢ·qⁱ.' },
+      { q:'Что обозначает индекс 2 в записи 1011₂?', opts:['Их два штуки','Основание системы — двоичная','Это степень','Просто пометка'], correct:1, explain:'Подстрочный индекс — это основание системы счисления.' },
+    ]);
+  }, 50);
+};
+
+/* ============================================================
+   УРОК 4: ДЕСЯТИЧНАЯ СИСТЕМА
+   ============================================================ */
+Lessons[3].render = function(root){
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🖐️ Почему именно 10?'),
+    el('p', {html:'Десятичная система называется так, потому что её основание — <span class="num s-10">10</span>. А почему именно десять? Самая популярная гипотеза проста и красива: <strong>у человека 10 пальцев на руках</strong>. Первые «компьютеры» (счётчики) — это наши пальцы.'}),
+    el('div', {style:'text-align:center;font-size:5rem;margin:20px 0;letter-spacing:8px;'}, '🖐 🖐'),
+    el('p', {}, 'Этой системой мы пользуемся каждый день, поэтому давай посмотрим на неё через ту же призму, что и на остальные:'),
+  ]));
+
+  // Разрядная сетка
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '📊 Разрядная сетка'),
+    el('p', {}, 'Каждый разряд имеет свой «вес» — степень десятки:'),
+    el('div', {style:'overflow-x:auto;'}, [
+      el('table', {class:'std', style:'min-width:560px;'}, [
+        el('thead', {}, [
+          el('tr', {}, [
+            el('th', {}, 'Название разряда'),
+            el('th', {}, 'Вес'),
+            el('th', {}, 'Степень'),
+            el('th', {}, 'Цифры'),
+          ])
+        ]),
+        el('tbody', {}, [
+          ['Единицы','1','10⁰','0–9'],
+          ['Десятки','10','10¹','10–90 (с шагом 10)'],
+          ['Сотни','100','10²','100–900'],
+          ['Тысячи','1 000','10³','1 000–9 000'],
+          ['Десятки тысяч','10 000','10⁴','…'],
+          ['Сотни тысяч','100 000','10⁵','…'],
+          ['Миллионы','1 000 000','10⁶','…'],
+        ].map(row => el('tr', {}, row.map(c=>el('td', {}, c))))
+      ]),
+    ]),
+  ]));
+
+  // Одометр (анимация перекатывания)
+  const odoId = 'l4-odo-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🎰 Одометр — счётчик с перекатыванием'),
+    el('p', {html:'Когда в разряде накапливается 10, он «обнуляется», а в соседнем слева — увеличивается на 1. Это называется <strong>перенос</strong>. Запусти счётчик и понаблюдай:'}),
+    el('div', {style:'display:flex;justify-content:center;align-items:center;gap:8px;margin:24px 0;'}, [
+      el('div', {id:odoId, style:'display:flex;gap:4px;background:var(--bg-soft);padding:14px 20px;border:2px solid var(--gold);border-radius:12px;'}),
+    ]),
+    el('div', {style:'text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;'}, [
+      el('button', {class:'btn btn-secondary', id:odoId+'-btn-slow'}, '+1'),
+      el('button', {class:'btn btn-secondary', id:odoId+'-btn-fast'}, '+10'),
+      el('button', {class:'btn btn-secondary', id:odoId+'-btn-100'}, '+100'),
+      el('button', {class:'btn btn-ghost', id:odoId+'-btn-reset'}, '↺ Сброс'),
+      el('button', {class:'btn btn-success', id:odoId+'-btn-auto'}, '▶ Авто'),
+    ]),
+    el('div', {style:'text-align:center;margin-top:14px;color:var(--text-dim);'}, [
+      el('span', {id:odoId+'-info', html:'Текущее число: <span class="num" style="color:var(--gold);">0</span>'}),
+    ]),
+  ]));
+  setTimeout(()=>{
+    let value = 0;
+    let auto = null;
+    const odo = document.getElementById(odoId);
+    const info = document.getElementById(odoId+'-info');
+    const colors = ['#ff6b6b','#fbbf24','#4ade80','#58a6ff','#d2a8ff','#ff9d54'];
+    function render(){
+      odo.innerHTML='';
+      const str = String(value).padStart(6,'0');
+      str.split('').forEach((d, i)=>{
+        const power = str.length-1-i;
+        const cell = el('div', {style:`
+          width:48px;height:64px;display:flex;align-items:center;justify-content:center;
+          background:linear-gradient(180deg, #1a1f3a 0%, #2a3568 100%);
+          border-radius:8px;color:${colors[power%colors.length]};
+          font-family:'Fira Code', monospace;font-size:2rem;font-weight:700;
+          box-shadow:inset 0 2px 4px rgba(0,0,0,.3);position:relative;
+          overflow:hidden;
+        `}, d);
+        odo.appendChild(cell);
+      });
+      info.innerHTML = 'Текущее число: <span class="num" style="color:var(--gold);font-size:1.4rem;">'+value+'</span>';
+    }
+    document.getElementById(odoId+'-btn-slow').onclick = ()=>{value++; if(value>999999)value=0; render();};
+    document.getElementById(odoId+'-btn-fast').onclick = ()=>{value+=10; if(value>999999)value=0; render();};
+    document.getElementById(odoId+'-btn-100').onclick = ()=>{value+=100; if(value>999999)value=0; render();};
+    document.getElementById(odoId+'-btn-reset').onclick = ()=>{value=0; render();};
+    const autoBtn = document.getElementById(odoId+'-btn-auto');
+    autoBtn.onclick = ()=>{
+      if(auto){ clearInterval(auto); auto=null; autoBtn.textContent='▶ Авто'; autoBtn.classList.remove('btn-danger'); autoBtn.classList.add('btn-success'); }
+      else { auto = setInterval(()=>{value++; if(value>999999)value=0; render();}, 80); autoBtn.textContent='⏸ Стоп'; autoBtn.classList.remove('btn-success'); autoBtn.classList.add('btn-danger'); }
+    };
+    render();
+  }, 50);
+
+  // Ключевая идея
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🔑 Ключевая идея — мост к другим системам'),
+    el('div', {class:'callout tip'}, [
+      el('p', {html:'То же самое работает в <strong>любой</strong> системе счисления — меняется только основание:'}),
+      el('ul', {style:'margin-left:20px;margin-top:8px;'}, [
+        el('li', {html:'<strong class="s-10">Десятичная (10):</strong> когда в разряде станет 10, появляется перенос'}),
+        el('li', {html:'<strong class="s-2">Двоичная (2):</strong> когда в разряде станет 2, появляется перенос'}),
+        el('li', {html:'<strong class="s-8">Восьмеричная (8):</strong> когда в разряде станет 8, появляется перенос'}),
+        el('li', {html:'<strong class="s-16">Шестнадцатеричная (16):</strong> когда в разряде станет 16, появляется перенос'}),
+      ]),
+    ]),
+    el('p', {html:'Ровно по этой логике мы поймём двоичную, восьмеричную и 16-ричную системы — они работают <em>точно так же</em>, как наша привычная десятичная. Просто другое основание!'}),
+  ]));
+
+  // Мнемоника
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '🖐'),
+      el('div', {}, [
+        el('strong', {}, 'Образ для дворца памяти:'),
+        el('p', {html:'В башне <strong>Декада</strong> 10 этажей. На каждом этаже — рука с разным числом поднятых пальцев (от 0 до 9). Когда «гость» поднимется наверх и попытается показать «10 пальцев» — он не может, и тогда переходит на следующий уровень — это и есть перенос.'}),
+      ]),
+    ]),
+  ]));
+
+  // Тест
+  const qId4 = 'l4q-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✅ Проверь себя'),
+    el('div', {id:qId4})
+  ]));
+  setTimeout(()=>{
+    buildQuiz(qId4, [
+      { q:'Какой вес у разряда тысяч в десятичной системе?', opts:['100','1000','10000','10³ = 1000'], correct:3, explain:'Тысячи = 10³ = 1000.' },
+      { q:'Что произойдёт, когда в разряде единиц «накопится» 10?', opts:['Ничего','Появится перенос в разряд десятков','Число обнулится','Появится новый разряд справа'], correct:1, explain:'10 единиц = 1 десяток. Происходит перенос в соседний слева разряд.' },
+      { q:'Сколько разрядов в десятичной записи числа 1 000 000?', opts:['5','6','7','10'], correct:2, explain:'Число 1 000 000 имеет 7 разрядов: единицы, десятки, сотни, тысячи, десятки тысяч, сотни тысяч, миллионы.' },
+    ]);
+  }, 50);
+};
+
+/* ============================================================
+   УРОК 5: ДВОИЧНАЯ СИСТЕМА
+   ============================================================ */
+Lessons[4].render = function(root){
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '💡 Почему компьютеры любят двоичную?'),
+    el('p', {html:'<span class="s-2"><strong>Двоичная система счисления</strong></span> имеет основание <span class="num">2</span>, и в ней есть только две цифры: <span class="num s-2">0</span> и <span class="num s-2">1</span>.'}),
+    el('p', {html:'Почему компьютеры используют именно её? Потому что у любого электронного элемента (транзистора, лампочки, магнита) <strong>удобно различать только два состояния</strong>:'}),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {style:'font-size:3rem;'}, '⚡'),
+        el('div', {style:'font-weight:600;color:var(--sys-2);margin-top:8px;'}, 'Ток есть → 1'),
+        el('div', {style:'color:var(--text-dim);font-size:.9rem;'}, 'Транзистор открыт, лампочка горит'),
+      ]),
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {style:'font-size:3rem;opacity:.4;'}, '⚪'),
+        el('div', {style:'font-weight:600;color:var(--text-dim);margin-top:8px;'}, 'Тока нет → 0'),
+        el('div', {style:'color:var(--text-dim);font-size:.9rem;'}, 'Транзистор закрыт, лампочка не горит'),
+      ]),
+    ]),
+    el('div', {class:'callout tip'}, [
+      el('strong', {}, '💡 Идея: '),
+      'Любое число можно «зашифровать» в виде последовательности «горит / не горит». Именно так и работает память компьютера: миллиарды крошечных «лампочек» (битов) хранят все наши фотографии, видео и игры.',
+    ]),
+  ]));
+
+  // Интерактив: лампочки
+  const lId = 'l5-l-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🔆 Лампочки → числа'),
+    el('p', {html:'Перед тобой <strong>8 лампочек</strong>. Каждая — один бит. Кликни по лампочке, чтобы её зажечь или погасить, и увидишь, какое десятичное число получается.'}),
+    el('p', {style:'color:var(--text-dim);'}, 'Веса лампочек указаны под ними — это степени двойки.'),
+    el('div', {class:'lamp-row', id:lId+'-lamps'}),
+    el('div', {style:'text-align:center;margin-top:18px;'}, [
+      el('div', {style:'font-size:.9rem;color:var(--text-dim);'}, 'Двоичное число:'),
+      el('div', {id:lId+'-bin', class:'num num-big', style:'color:var(--sys-2);letter-spacing:6px;'}, '00000000'),
+      el('div', {style:'font-size:.9rem;color:var(--text-dim);margin-top:8px;'}, 'В десятичной системе:'),
+      el('div', {id:lId+'-dec', class:'num num-big', style:'color:var(--gold);font-size:2.4rem;'}, '0'),
+      el('div', {id:lId+'-eq', style:'margin-top:10px;color:var(--text-dim);font-family:monospace;'}, ''),
+    ]),
+    el('div', {style:'text-align:center;margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;'}, [
+      el('button', {class:'btn btn-secondary', id:lId+'-allon'}, '🔆 Зажечь все'),
+      el('button', {class:'btn btn-secondary', id:lId+'-alloff'}, '⚪ Погасить все'),
+      el('button', {class:'btn btn-secondary', id:lId+'-rand'}, '🎲 Случайно'),
+      el('button', {class:'btn btn-success', id:lId+'-count'}, '▶ Считать вверх'),
+    ]),
+  ]));
+  setTimeout(()=>{
+    let bits = [0,0,0,0,0,0,0,0];
+    let counting = null;
+    const lampsRow = document.getElementById(lId+'-lamps');
+    const binEl = document.getElementById(lId+'-bin');
+    const decEl = document.getElementById(lId+'-dec');
+    const eqEl = document.getElementById(lId+'-eq');
+    function render(){
+      lampsRow.innerHTML='';
+      bits.forEach((b, i)=>{
+        const power = bits.length-1-i;
+        const lamp = el('div', {class:'lamp'+(b?' on':''), onclick:()=>{
+          bits[i] = b ? 0 : 1;
+          render();
+        }}, [
+          el('div', {class:'lamp-bulb'}),
+          el('div', {class:'lamp-label', style:'color:'+(b?'var(--gold)':'var(--text-dim)')}, b ? '1' : '0'),
+          el('div', {style:'font-size:.7rem;color:var(--text-dim);'}, '2^'+power+'='+Math.pow(2,power)),
+        ]);
+        lampsRow.appendChild(lamp);
+      });
+      const binStr = bits.join('');
+      binEl.textContent = binStr;
+      const dec = parseInt(binStr, 2);
+      decEl.textContent = dec;
+      // Развёрнутая запись
+      const parts = bits.map((b,i)=>{
+        const power = bits.length-1-i;
+        return b ? '<span style="color:var(--sys-2);">'+Math.pow(2,power)+'</span>' : null;
+      }).filter(Boolean);
+      eqEl.innerHTML = parts.length ? '= ' + parts.join(' + ') + ' = <span style="color:var(--gold);font-weight:700;">'+dec+'</span>' : '';
+    }
+    document.getElementById(lId+'-allon').onclick = ()=>{bits=[1,1,1,1,1,1,1,1]; render();};
+    document.getElementById(lId+'-alloff').onclick = ()=>{bits=[0,0,0,0,0,0,0,0]; render();};
+    document.getElementById(lId+'-rand').onclick = ()=>{bits=bits.map(()=>Math.random()<0.5?1:0); render();};
+    const cb = document.getElementById(lId+'-count');
+    cb.onclick = ()=>{
+      if(counting){ clearInterval(counting); counting=null; cb.textContent='▶ Считать вверх'; cb.classList.remove('btn-danger'); cb.classList.add('btn-success'); return; }
+      cb.textContent='⏸ Стоп'; cb.classList.remove('btn-success'); cb.classList.add('btn-danger');
+      let v = parseInt(bits.join(''),2);
+      counting = setInterval(()=>{
+        v = (v + 1) % 256;
+        bits = v.toString(2).padStart(8,'0').split('').map(Number);
+        render();
+      }, 280);
+    };
+    render();
+  }, 50);
+
+  // Степени двойки
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '⚡ Степени двойки — выучи наизусть!'),
+    el('p', {}, 'Эти числа понадобятся постоянно. Запомни хотя бы первые 11 степеней:'),
+    el('div', {style:'overflow-x:auto;'}, [
+      el('table', {class:'std', style:'min-width:560px;'}, [
+        el('thead', {}, [
+          el('tr', {}, [
+            ...['Степень','Значение','Обозначение','Где встречается'].map(c=>el('th', {}, c))
+          ])
+        ]),
+        el('tbody', {}, [
+          ['2⁰','1','','— '],
+          ['2¹','2','','— '],
+          ['2²','4','',''],
+          ['2³','8','','байт = 8 бит'],
+          ['2⁴','16','','тетрада → одна 16-ричная цифра'],
+          ['2⁵','32','','32 бита (часто в адресах)'],
+          ['2⁶','64','','64-битные системы'],
+          ['2⁷','128','','полбайта значений (-128…127)'],
+          ['2⁸','256','','байт = 256 значений'],
+          ['2¹⁰','1 024','К (кило)','1 КБ ≈ 1024 байт'],
+          ['2²⁰','1 048 576','М (мега)','1 МБ ≈ 1 млн байт'],
+        ].map(row => el('tr', {}, row.map(c=>el('td', {}, c))))
+      ]),
+    ]),
+    el('div', {class:'callout warn'}, [
+      el('strong', {}, '🎯 Минимум для запоминания: '),
+      el('span', {style:'font-family:monospace;'}, '1 · 2 · 4 · 8 · 16 · 32 · 64 · 128 · 256 · 512 · 1024'),
+    ]),
+  ]));
+
+  // Мнемоника
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '💡'),
+      el('div', {}, [
+        el('strong', {}, 'Образ для дворца памяти:'),
+        el('p', {html:'Башня <strong>Бинар</strong> — это длинный коридор с лампочками на потолке. Каждая лампочка имеет под собой число: 1, 2, 4, 8, 16, 32, 64, 128. «Зажги» нужные лампочки — и сумма их чисел даст тебе любое десятичное число от 0 до 255. Это и есть один байт памяти.'}),
+      ]),
+    ]),
+  ]));
+
+  // Тест
+  const qId5 = 'l5q-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✅ Проверь себя'),
+    el('div', {id:qId5})
+  ]));
+  setTimeout(()=>{
+    buildQuiz(qId5, [
+      { q:'Сколько цифр в алфавите двоичной системы?', opts:['1','2','8','10'], correct:1, explain:'Только 0 и 1 — всего 2 цифры.' },
+      { q:'Чему равно 2⁸?', opts:['64','128','256','512'], correct:2, explain:'2⁸ = 256. Это количество значений, которые можно записать одним байтом.' },
+      { q:'Сколько разных значений можно записать 4 битами?', opts:['8','12','16','32'], correct:2, explain:'4 бита = 2⁴ = 16 значений (от 0 до 15).' },
+      { q:'Двоичное число 1010₂ в десятичной системе равно:', opts:['10','12','101','1010'], correct:0, explain:'1·8 + 0·4 + 1·2 + 0·1 = 8 + 2 = 10.' },
+    ]);
+  }, 50);
+};
+
+/* ============================================================
+   УРОК 6: ПЕРЕВОД 10 → 2 (МЕТОД ДЕЛЕНИЯ)
+   ============================================================ */
+Lessons[5].render = function(root){
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '➗ Алгоритм перевода: 3 простых шага'),
+    el('p', {html:'Чтобы перевести десятичное число в двоичную систему, мы будем <strong>делить его на 2 столбиком</strong> и собирать остатки. Это самый универсальный метод (работает для любого основания):'}),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {style:'font-size:2.5rem;color:var(--gold);'}, '①'),
+        el('div', {style:'font-weight:600;margin:8px 0;'}, 'Делим на 2'),
+        el('div', {style:'color:var(--text-dim);'}, 'Записываем целую часть и остаток (0 или 1)'),
+      ]),
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {style:'font-size:2.5rem;color:var(--gold);'}, '②'),
+        el('div', {style:'font-weight:600;margin:8px 0;'}, 'Повторяем с частным'),
+        el('div', {style:'color:var(--text-dim);'}, 'Делим частное на 2 снова, записываем остаток'),
+      ]),
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {style:'font-size:2.5rem;color:var(--gold);'}, '③'),
+        el('div', {style:'font-weight:600;margin:8px 0;'}, 'Читаем снизу вверх'),
+        el('div', {style:'color:var(--text-dim);'}, 'Когда частное станет 0 — собираем остатки в обратном порядке'),
+      ]),
+    ]),
+    el('div', {class:'callout tip'}, [
+      el('strong', {}, '🧠 Почему это работает? '),
+      'Деление на 2 «отщепляет» от числа последний двоичный разряд. Остаток — это и есть текущий младший бит. Делим дальше — получаем следующий бит и так далее.',
+    ]),
+  ]));
+
+  // Пример с пошаговой анимацией
+  const exId = 'l6-ex-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🎬 Пример с анимацией: переведём 25₁₀ → 2'),
+    el('p', {}, 'Нажми «Шаг», чтобы увидеть, как работает метод:'),
+    el('div', {style:'display:flex;justify-content:center;'}, [
+      el('div', {id:exId+'-table', style:'min-width:340px;'}),
+    ]),
+    el('div', {style:'text-align:center;margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;'}, [
+      el('button', {class:'btn', id:exId+'-step'}, '▶ Шаг'),
+      el('button', {class:'btn btn-secondary', id:exId+'-auto'}, '⏩ Все шаги'),
+      el('button', {class:'btn btn-ghost', id:exId+'-reset'}, '↺ Заново'),
+    ]),
+    el('div', {id:exId+'-result', style:'text-align:center;margin-top:14px;'}),
+  ]));
+  setTimeout(()=>{
+    let n = 25, current = 25, history = [];
+    const tbl = document.getElementById(exId+'-table');
+    const res = document.getElementById(exId+'-result');
+    function render(){
+      tbl.innerHTML='';
+      const grid = el('div', {class:'division-table'}, [
+        el('div', {class:'header'}, 'Делимое'),
+        el('div', {class:'header'}, ':'),
+        el('div', {class:'header'}, 'Частное'),
+        el('div', {class:'header'}, 'Остаток'),
+      ]);
+      history.forEach((row, i) => {
+        ['quotient','divisor','newQ','rem'].forEach((k,j)=>{
+          const v = row[k];
+          const cls = ['','divisor','quotient','remainder'][j];
+          grid.appendChild(el('div', {
+            class:cls + (i===history.length-1 ? ' pop-in' : ''),
+            style: j===3 ? 'background:rgba(88,166,255,.15);font-weight:700;color:var(--sys-2);text-align:center;' : 'text-align:center;',
+          }, String(v)));
+        });
+      });
+      tbl.appendChild(grid);
+
+      if(current === 0 && history.length > 0){
+        const bin = history.map(h=>h.rem).reverse().join('');
+        res.innerHTML = `
+          <div class="callout tip" style="text-align:left;">
+            <strong>📖 Читаем остатки снизу вверх:</strong><br>
+            <div class="num num-big" style="color:var(--sys-2);margin:8px 0;letter-spacing:6px;">${bin}</div>
+            <div>Итог: <span class="num" style="color:var(--gold);">${n}<sub style="font-size:.7em;">10</sub></span> = <span class="num" style="color:var(--sys-2);">${bin}<sub style="font-size:.7em;">2</sub></span></div>
+          </div>
+          <p style="margin-top:10px;color:var(--text-dim);font-size:.9rem;">
+            ✓ Проверка: ${bin.split('').map((d,i)=> d==='1' ? Math.pow(2, bin.length-1-i) : null).filter(Boolean).join(' + ')} = ${n}
+          </p>`;
+      } else {
+        res.innerHTML = `<p style="color:var(--text-dim);">Текущее частное: <span class="num" style="color:var(--gold);">${current}</span> ${current===0?'— готово!':''}</p>`;
+      }
+    }
+    function step(){
+      if(current === 0) return;
+      const newQ = Math.floor(current/2);
+      const rem = current % 2;
+      history.push({ quotient: current, divisor: 2, newQ, rem });
+      current = newQ;
+      render();
+    }
+    document.getElementById(exId+'-step').onclick = step;
+    document.getElementById(exId+'-auto').onclick = ()=>{
+      const tick = ()=>{
+        if(current > 0){ step(); setTimeout(tick, 320); }
+      };
+      tick();
+    };
+    document.getElementById(exId+'-reset').onclick = ()=>{
+      current = n; history = []; render();
+    };
+    render();
+  }, 50);
+
+  // Свой пример
+  const myId = 'l6-my-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🎯 Свой пример'),
+    el('p', {}, 'Введи любое число от 1 до 1023 — увидишь полное решение:'),
+    el('div', {class:'input-row', style:'justify-content:center;'}, [
+      el('label', {for:myId}, 'Число (10):'),
+      el('input', {type:'number', id:myId, min:'1', max:'1023', value:'42', style:'width:140px;font-size:1.2rem;text-align:center;'}),
+      el('button', {class:'btn', id:myId+'-go'}, 'Перевести'),
+      el('button', {class:'btn btn-secondary', id:myId+'-rand'}, '🎲 Случайное'),
+    ]),
+    el('div', {id:myId+'-out', style:'margin-top:14px;text-align:center;'}),
+  ]));
+  setTimeout(()=>{
+    const inp = document.getElementById(myId);
+    const out = document.getElementById(myId+'-out');
+    function go(){
+      const n = parseInt(inp.value)||0;
+      if(n<=0){ out.innerHTML='<p style="color:var(--error);">Введи число больше 0</p>'; return; }
+      // строим таблицу пошагово
+      let cur = n;
+      const rows = [];
+      while(cur > 0){
+        rows.push({ q:cur, q2:Math.floor(cur/2), r: cur%2 });
+        cur = Math.floor(cur/2);
+      }
+      const grid = el('div', {class:'division-table', style:'margin:0 auto;'}, [
+        el('div', {class:'header'}, 'Делимое'),
+        el('div', {class:'header'}, ':'),
+        el('div', {class:'header'}, 'Частное'),
+        el('div', {class:'header'}, 'Остаток'),
+      ]);
+      rows.forEach((r,i)=>{
+        grid.appendChild(el('div', {style:'text-align:center;'}, String(r.q)));
+        grid.appendChild(el('div', {class:'divisor', style:'text-align:center;'}, '2'));
+        grid.appendChild(el('div', {style:'text-align:center;'}, String(r.q2)));
+        grid.appendChild(el('div', {class:'remainder', style:'text-align:center;background:rgba(88,166,255,.15);'}, String(r.r)));
+      });
+      out.innerHTML = '';
+      out.appendChild(grid);
+      const bin = rows.map(r=>r.r).reverse().join('');
+      out.appendChild(el('div', {class:'callout tip', style:'margin-top:14px;'}, [
+        el('strong', {}, '📖 Читаем остатки СНИЗУ ВВЕРХ: '),
+        el('div', {class:'num num-big', style:'color:var(--sys-2);text-align:center;margin:6px 0;letter-spacing:6px;'}, bin),
+        el('div', {style:'text-align:center;'}, [
+          el('span', {class:'num', style:'color:var(--gold);'}, String(n)),
+          el('sub', {}, '10'),
+          el('span', {style:'margin:0 8px;'}, '='),
+          el('span', {class:'num', style:'color:var(--sys-2);'}, bin),
+          el('sub', {}, '2'),
+        ]),
+      ]));
+    }
+    document.getElementById(myId+'-go').onclick = go;
+    document.getElementById(myId+'-rand').onclick = ()=>{ inp.value = randInt(1,1023); go(); };
+    go();
+  }, 50);
+
+  // Перевод в любую систему
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🔄 Тот же метод — для других систем'),
+    el('p', {html:'Метод деления работает для перевода в <strong>любую</strong> систему счисления — нужно только делить на её основание:'}),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card', style:'text-align:center;border-color:var(--sys-2);'}, [
+        el('div', {style:'color:var(--sys-2);font-size:1.4rem;font-weight:700;'}, '→ в двоичную'),
+        el('div', {style:'font-size:1.2rem;margin-top:6px;'}, 'делим на 2'),
+        el('div', {style:'color:var(--text-dim);font-size:.85rem;'}, 'остатки: 0 или 1'),
+      ]),
+      el('div', {class:'card', style:'text-align:center;border-color:var(--sys-8);'}, [
+        el('div', {style:'color:var(--sys-8);font-size:1.4rem;font-weight:700;'}, '→ в восьмеричную'),
+        el('div', {style:'font-size:1.2rem;margin-top:6px;'}, 'делим на 8'),
+        el('div', {style:'color:var(--text-dim);font-size:.85rem;'}, 'остатки: 0–7'),
+      ]),
+      el('div', {class:'card', style:'text-align:center;border-color:var(--sys-16);'}, [
+        el('div', {style:'color:var(--sys-16);font-size:1.4rem;font-weight:700;'}, '→ в 16-ричную'),
+        el('div', {style:'font-size:1.2rem;margin-top:6px;'}, 'делим на 16'),
+        el('div', {style:'color:var(--text-dim);font-size:.85rem;'}, 'остатки: 0–15 (10→A...15→F)'),
+      ]),
+    ]),
+  ]));
+
+  // Мнемоника
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '🪜'),
+      el('div', {}, [
+        el('strong', {}, 'Запомни через образ:'),
+        el('p', {html:'<strong>«Спускайся по лестнице — собирай монетки»</strong>. Делишь число — это спуск на одну ступеньку. На каждой ступеньке тебе дают монетку (остаток 0 или 1). Когда дошёл до пола (частное 0), переворачиваешь карман — монетки сыплются в обратном порядке. Это и есть твоё двоичное число.'}),
+      ]),
+    ]),
+  ]));
+
+  // Тест
+  const qId6 = 'l6q-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✅ Проверь себя'),
+    el('div', {id:qId6})
+  ]));
+  setTimeout(()=>{
+    buildQuiz(qId6, [
+      { q:'В каком порядке надо читать остатки, полученные при делении на 2?', opts:['Сверху вниз','Снизу вверх','В любом порядке','Слева направо'], correct:1, explain:'Остатки читаются снизу вверх — самый последний остаток (когда частное стало 0) — это старший бит.' },
+      { q:'Когда заканчиваем процесс деления?', opts:['Когда остаток = 0','Когда частное = 0','После 10 шагов','Никогда'], correct:1, explain:'Заканчиваем, когда ЧАСТНОЕ становится 0 — больше делить нечего.' },
+      { q:'Чему равно 10₁₀ в двоичной?', opts:['101','1010','1100','11000'], correct:1, explain:'10:2=5 ост 0 → 5:2=2 ост 1 → 2:2=1 ост 0 → 1:2=0 ост 1. Снизу вверх: 1010.' },
+      { q:'Чему равно 7₁₀ в двоичной?', opts:['100','110','111','1000'], correct:2, explain:'7:2=3 ост 1 → 3:2=1 ост 1 → 1:2=0 ост 1. Снизу вверх: 111.' },
+    ]);
+  }, 50);
+};
+
+/* ============================================================
+   УРОК 7: ПЕРЕВОД 2 → 10
+   ============================================================ */
+Lessons[6].render = function(root){
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '⚖️ Способ: «взвешивание» разрядов'),
+    el('p', {html:'Чтобы перевести двоичное число в десятичное, нужно <strong>сложить веса всех «единичных» разрядов</strong>. Веса разрядов — это степени двойки: 1, 2, 4, 8, 16, 32, 64, 128…'}),
+    el('p', {html:'Это же самое — записать число в <strong>развёрнутой форме</strong> и посчитать сумму:'}),
+    el('div', {class:'callout', style:'text-align:center;font-family:monospace;font-size:1.15rem;line-height:2;'}, [
+      el('div', {style:'color:var(--gold);font-size:1.4rem;'}, 'A₂ = aₙ·2ⁿ + aₙ₋₁·2ⁿ⁻¹ + ... + a₁·2¹ + a₀·2⁰'),
+      el('div', {style:'color:var(--text-dim);font-size:.9rem;margin-top:6px;'}, 'aᵢ — это либо 0, либо 1; складываем веса там, где стоит 1'),
+    ]),
+  ]));
+
+  // Пример с подсветкой
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🎬 Пример: 1101₂ → ?'),
+    el('p', {}, 'Разложим число 1101₂ по разрядам и сложим веса единиц:'),
+    el('div', {style:'overflow-x:auto;'}, [
+      el('table', {class:'std', style:'min-width:520px;text-align:center;font-size:1.1rem;'}, [
+        el('thead', {}, [
+          el('tr', {}, ['Разряд (n)','3','2','1','0'].map((c,i)=>el('th', {style:i>0?'color:var(--sys-2);':''}, c))),
+        ]),
+        el('tbody', {}, [
+          el('tr', {}, [
+            el('td', {style:'font-weight:600;'}, 'Цифра'),
+            el('td', {style:'background:rgba(74,222,128,.15);color:var(--success);font-weight:700;font-size:1.4rem;'}, '1'),
+            el('td', {style:'background:rgba(74,222,128,.15);color:var(--success);font-weight:700;font-size:1.4rem;'}, '1'),
+            el('td', {style:'color:var(--text-dim);font-size:1.4rem;'}, '0'),
+            el('td', {style:'background:rgba(74,222,128,.15);color:var(--success);font-weight:700;font-size:1.4rem;'}, '1'),
+          ]),
+          el('tr', {}, [
+            el('td', {style:'font-weight:600;'}, 'Вес 2ⁿ'),
+            el('td', {style:'color:var(--gold);'}, '8'),
+            el('td', {style:'color:var(--gold);'}, '4'),
+            el('td', {style:'color:var(--text-dim);'}, '2'),
+            el('td', {style:'color:var(--gold);'}, '1'),
+          ]),
+          el('tr', {}, [
+            el('td', {style:'font-weight:600;'}, 'Цифра × вес'),
+            el('td', {style:'color:var(--success);font-weight:700;'}, '8'),
+            el('td', {style:'color:var(--success);font-weight:700;'}, '4'),
+            el('td', {style:'color:var(--text-dim);'}, '0'),
+            el('td', {style:'color:var(--success);font-weight:700;'}, '1'),
+          ]),
+        ]),
+      ]),
+    ]),
+    el('div', {class:'callout tip', style:'text-align:center;font-size:1.1rem;'}, [
+      el('strong', {}, 'Сумма: '),
+      el('span', {style:'font-family:monospace;'}, '8 + 4 + 0 + 1 = '),
+      el('span', {class:'num num-big', style:'color:var(--gold);'}, '13'),
+    ]),
+    el('div', {style:'text-align:center;margin-top:8px;font-family:monospace;font-size:1.15rem;'}, [
+      el('span', {class:'num', style:'color:var(--sys-2);'}, '1101'),
+      el('sub', {}, '2'),
+      el('span', {style:'margin:0 8px;'}, '='),
+      el('span', {class:'num', style:'color:var(--gold);'}, '13'),
+      el('sub', {}, '10'),
+    ]),
+  ]));
+
+  // Интерактивные переключатели
+  const swId = 'l7-sw-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🎛 Интерактив: переключатели'),
+    el('p', {html:'Кликай по разрядам, чтобы поставить 0 или 1, и сразу видишь, как «зажигаются» веса и складываются:'}),
+    el('div', {class:'bit-row', id:swId+'-bits'}),
+    el('div', {style:'text-align:center;margin-top:14px;'}, [
+      el('div', {id:swId+'-eq', style:'font-family:monospace;font-size:1.1rem;line-height:2;'}),
+      el('div', {style:'margin-top:8px;font-family:monospace;'}, [
+        el('span', {class:'num num-big', style:'color:var(--sys-2);'}, [
+          el('span', {id:swId+'-bin'}, '00000000'),
+          el('sub', {style:'font-size:.6em;'}, '2'),
+        ]),
+        el('span', {style:'margin:0 12px;'}, '='),
+        el('span', {class:'num num-big', style:'color:var(--gold);'}, [
+          el('span', {id:swId+'-dec'}, '0'),
+          el('sub', {style:'font-size:.6em;'}, '10'),
+        ]),
+      ]),
+    ]),
+  ]));
+  setTimeout(()=>{
+    let bits = [0,0,0,0,0,0,0,0];
+    const bitsEl = document.getElementById(swId+'-bits');
+    const eqEl = document.getElementById(swId+'-eq');
+    const binEl = document.getElementById(swId+'-bin');
+    const decEl = document.getElementById(swId+'-dec');
+    function render(){
+      bitsEl.innerHTML='';
+      bits.forEach((b, i)=>{
+        const power = bits.length-1-i;
+        bitsEl.appendChild(el('div', {class:'bit'+(b?' on':''), onclick:()=>{
+          bits[i] = b?0:1;
+          render();
+        }}, [
+          el('div', {class:'bit-value'}, b ? '1' : '0'),
+          el('div', {class:'bit-weight'}, String(Math.pow(2,power))),
+        ]));
+      });
+      // Уравнение
+      const parts = bits.map((b,i)=>{
+        const power = bits.length-1-i;
+        const w = Math.pow(2,power);
+        const cls = b ? 'style="color:var(--success);font-weight:700;"' : 'style="color:var(--text-dim);opacity:.4;"';
+        return `<span ${cls}>${b}·${w}</span>`;
+      });
+      eqEl.innerHTML = parts.join(' + ');
+      const dec = bits.reduce((s,b,i)=>s + b*Math.pow(2,bits.length-1-i), 0);
+      binEl.textContent = bits.join('');
+      decEl.textContent = String(dec);
+    }
+    render();
+  }, 50);
+
+  // Универсальная формула
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🌍 Та же формула — для любой системы'),
+    el('p', {html:'Чтобы перевести число из системы с основанием <span class="num">q</span> в десятичную, нужно сложить произведения цифр на степени основания:'}),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card bg-2', style:'text-align:center;'}, [
+        el('div', {style:'font-weight:700;color:var(--sys-2);'}, 'Из 2-чной'),
+        el('div', {style:'font-family:monospace;margin-top:6px;'}, '101₂ = 1·2² + 0·2¹ + 1·2⁰'),
+        el('div', {style:'color:var(--gold);margin-top:4px;'}, '= 4 + 0 + 1 = 5'),
+      ]),
+      el('div', {class:'card bg-8', style:'text-align:center;'}, [
+        el('div', {style:'font-weight:700;color:var(--sys-8);'}, 'Из 8-чной'),
+        el('div', {style:'font-family:monospace;margin-top:6px;'}, '157₈ = 1·8² + 5·8¹ + 7·8⁰'),
+        el('div', {style:'color:var(--gold);margin-top:4px;'}, '= 64 + 40 + 7 = 111'),
+      ]),
+      el('div', {class:'card bg-16', style:'text-align:center;'}, [
+        el('div', {style:'font-weight:700;color:var(--sys-16);'}, 'Из 16-чной'),
+        el('div', {style:'font-family:monospace;margin-top:6px;'}, 'A3₁₆ = A·16¹ + 3·16⁰'),
+        el('div', {style:'color:var(--gold);margin-top:4px;'}, '= 10·16 + 3 = 163'),
+      ]),
+    ]),
+    el('div', {class:'callout warn'}, [
+      el('strong', {}, '🔁 Главное правило: '),
+      el('span', {html:'<strong>цифра × q^(номер_разряда)</strong>, складываем все. Номер младшего (правого) разряда = 0, дальше +1 при движении влево.'}),
+    ]),
+  ]));
+
+  // Свой пример
+  const myId = 'l7-my-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🎯 Свой пример'),
+    el('p', {}, 'Введи двоичное число (только 0 и 1) — увидишь полное решение:'),
+    el('div', {class:'input-row', style:'justify-content:center;'}, [
+      el('label', {for:myId}, 'Число (2):'),
+      el('input', {type:'text', id:myId, value:'10110', style:'width:160px;font-size:1.2rem;text-align:center;letter-spacing:4px;'}),
+      el('button', {class:'btn', id:myId+'-go'}, 'Перевести'),
+    ]),
+    el('div', {id:myId+'-out', style:'margin-top:14px;text-align:center;'}),
+  ]));
+  setTimeout(()=>{
+    const inp = document.getElementById(myId);
+    const out = document.getElementById(myId+'-out');
+    function go(){
+      const s = inp.value.trim();
+      if(!/^[01]+$/.test(s)){
+        out.innerHTML = '<p style="color:var(--error);">Используй только 0 и 1!</p>';
+        return;
+      }
+      out.innerHTML = '';
+      const bits = s.split('').map(Number);
+      const grid = el('table', {class:'std', style:'margin:0 auto;text-align:center;'});
+      const tr1 = el('tr', {}, [el('th', {}, 'Цифра')]);
+      const tr2 = el('tr', {}, [el('th', {}, 'Вес')]);
+      const tr3 = el('tr', {}, [el('th', {}, 'Произведение')]);
+      let sum = 0;
+      const products = [];
+      bits.forEach((b, i)=>{
+        const power = bits.length-1-i;
+        const w = Math.pow(2, power);
+        const p = b * w;
+        sum += p;
+        if(b) products.push(w);
+        tr1.appendChild(el('td', {style:'color:'+(b?'var(--success)':'var(--text-dim)')+';font-weight:700;font-size:1.2rem;'}, String(b)));
+        tr2.appendChild(el('td', {style:'color:var(--gold);'}, String(w)));
+        tr3.appendChild(el('td', {style:'color:'+(b?'var(--success)':'var(--text-dim)')+';font-weight:'+(b?700:400)}, String(p)));
+      });
+      grid.append(tr1, tr2, tr3);
+      out.appendChild(grid);
+      out.appendChild(el('div', {class:'callout tip', style:'margin-top:14px;'}, [
+        el('strong', {}, 'Сумма единичных разрядов: '),
+        el('div', {style:'font-family:monospace;font-size:1.15rem;margin:6px 0;'},
+          (products.length ? products.join(' + ') + ' = ' : '0 = ') + String(sum)),
+        el('div', {style:'font-family:monospace;font-size:1.15rem;'}, [
+          el('span', {class:'num', style:'color:var(--sys-2);'}, s),
+          el('sub', {}, '2'),
+          el('span', {style:'margin:0 8px;'}, '='),
+          el('span', {class:'num', style:'color:var(--gold);font-size:1.4rem;'}, String(sum)),
+          el('sub', {}, '10'),
+        ]),
+      ]));
+    }
+    document.getElementById(myId+'-go').onclick = go;
+    inp.addEventListener('keyup', e=>{ if(e.key==='Enter') go(); });
+    go();
+  }, 50);
+
+  // Мнемоника
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '⚖️'),
+      el('div', {}, [
+        el('strong', {}, 'Запомни через образ:'),
+        el('p', {html:'Представь чашку весов. На каждой позиции висит гирька с весом 2ⁿ (1, 2, 4, 8, 16…). Если в этой позиции стоит «1» — гирька <strong>опускается</strong> и добавляет свой вес. Если «0» — она «отпущена», ничего не добавляет. Сумма всех опущенных гирек = десятичное значение числа.'}),
+      ]),
+    ]),
+  ]));
+
+  // Тест
+  const qId7 = 'l7q-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✅ Проверь себя'),
+    el('div', {id:qId7})
+  ]));
+  setTimeout(()=>{
+    buildQuiz(qId7, [
+      { q:'Чему равно 100₂ в десятичной?', opts:['1','2','4','100'], correct:2, explain:'1·2² + 0·2¹ + 0·2⁰ = 4.' },
+      { q:'Чему равно 11111111₂ (8 единиц)?', opts:['127','128','255','256'], correct:2, explain:'128+64+32+16+8+4+2+1 = 255. Это максимум для 1 байта.' },
+      { q:'Что нужно знать наизусть для перевода 2→10?', opts:['Таблицу деления','Степени двойки','Римские цифры','Названия систем'], correct:1, explain:'Главное — знать степени 2 (1, 2, 4, 8, 16, 32, 64, 128, 256...) — это веса разрядов.' },
+      { q:'1010₂ = ? в десятичной', opts:['8','10','12','1010'], correct:1, explain:'1·8 + 0·4 + 1·2 + 0·1 = 10.' },
+    ]);
+  }, 50);
+};
+
+/* ============================================================
+   УРОК 8: ВОСЬМЕРИЧНАЯ И 16-РИЧНАЯ СИСТЕМЫ
+   ============================================================ */
+Lessons[7].render = function(root){
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🐙 Зачем нужны системы 8 и 16?'),
+    el('p', {html:'Двоичная система удобна компьютеру, но <strong>длинная и нечитаемая для человека</strong>. Например, число 200 в десятичной — это <span class="num s-2">11001000₂</span>. Человек устаёт от стольких 0 и 1!'}),
+    el('p', {html:'Решение: использовать системы счисления, в которых одна цифра записывает <strong>несколько битов сразу</strong>:'}),
+    el('div', {class:'card-grid', style:'margin-top:14px;'}, [
+      el('div', {class:'card bg-8', style:'text-align:center;'}, [
+        el('div', {style:'font-size:3rem;'}, '🐙'),
+        el('div', {style:'font-weight:700;color:var(--sys-8);font-size:1.2rem;'}, 'Восьмеричная (q=8)'),
+        el('div', {style:'color:var(--text-dim);margin-top:6px;'}, 'Одна цифра = 3 бита'),
+      ]),
+      el('div', {class:'card bg-16', style:'text-align:center;'}, [
+        el('div', {style:'font-size:3rem;'}, '🎨'),
+        el('div', {style:'font-weight:700;color:var(--sys-16);font-size:1.2rem;'}, '16-ричная (q=16)'),
+        el('div', {style:'color:var(--text-dim);margin-top:6px;'}, 'Одна цифра = 4 бита'),
+      ]),
+    ]),
+    el('div', {class:'callout tip'}, [
+      el('strong', {}, '💡 Пример: '),
+      el('span', {html:'То же число 200₁₀ — это <span class="num s-8">310₈</span> (3 цифры) или <span class="num s-16">C8₁₆</span> (всего 2 цифры)! Гораздо короче двоичной записи 11001000.'}),
+    ]),
+  ]));
+
+  // Алфавиты
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🔤 Алфавиты систем'),
+    el('div', {class:'card bg-8'}, [
+      el('h3', {style:'color:var(--sys-8);'}, '🐙 Восьмеричная: 8 цифр'),
+      el('div', {style:'display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-family:monospace;font-size:1.6rem;font-weight:700;margin:10px 0;'},
+        [0,1,2,3,4,5,6,7].map(d=>el('div', {style:'width:48px;height:48px;background:rgba(255,157,84,.2);border:2px solid var(--sys-8);border-radius:8px;display:grid;place-items:center;color:var(--sys-8);'}, String(d)))),
+      el('p', {style:'text-align:center;color:var(--text-dim);'}, 'Цифр 8 и 9 в восьмеричной системе НЕТ!'),
+    ]),
+    el('div', {class:'card bg-16', style:'margin-top:14px;'}, [
+      el('h3', {style:'color:var(--sys-16);'}, '🎨 Шестнадцатеричная: 16 цифр'),
+      el('div', {style:'display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-family:monospace;font-size:1.4rem;font-weight:700;margin:10px 0;'},
+        '0123456789ABCDEF'.split('').map((d,i)=>el('div', {style:`
+          width:46px;height:46px;
+          background:${i<10?'rgba(210,168,255,.2)':'rgba(210,168,255,.4)'};
+          border:2px solid var(--sys-16);
+          border-radius:8px;display:grid;place-items:center;color:var(--sys-16);
+        `}, d))),
+      el('p', {style:'text-align:center;color:var(--text-dim);'}, [
+        'Когда десятичные цифры заканчиваются (после 9), используем буквы: ',
+        el('strong', {style:'color:var(--sys-16);'}, 'A=10, B=11, C=12, D=13, E=14, F=15'),
+      ]),
+    ]),
+  ]));
+
+  // Таблица всех систем
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '📋 Все 4 системы рядом'),
+    el('p', {}, 'Сравни, как одно и то же число выглядит в разных системах:'),
+    el('div', {style:'overflow-x:auto;'}, [
+      el('table', {class:'std', style:'min-width:540px;'}, [
+        el('thead', {}, [
+          el('tr', {}, [
+            el('th', {style:'color:var(--sys-10);'}, '10 (q=10)'),
+            el('th', {style:'color:var(--sys-2);'}, '2 (q=2)'),
+            el('th', {style:'color:var(--sys-8);'}, '8 (q=8)'),
+            el('th', {style:'color:var(--sys-16);'}, '16 (q=16)'),
+          ])
+        ]),
+        el('tbody', {}, Array.from({length:17}, (_,i)=>i).map(n => el('tr', {}, [
+          el('td', {style:'color:var(--sys-10);'}, String(n)),
+          el('td', {style:'color:var(--sys-2);'}, n.toString(2).padStart(5,'0')),
+          el('td', {style:'color:var(--sys-8);'}, n.toString(8)),
+          el('td', {style:'color:var(--sys-16);'}, n.toString(16).toUpperCase()),
+        ])))
+      ]),
+    ]),
+  ]));
+
+  // Синхронные счётчики
+  const sId = 'l8-s-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🎰 Синхронные счётчики'),
+    el('p', {}, 'Меняй число — увидишь его одновременно в 4 системах:'),
+    el('div', {class:'input-row', style:'justify-content:center;'}, [
+      el('label', {for:sId+'-in'}, 'Число (10):'),
+      el('input', {type:'range', id:sId+'-range', min:'0', max:'255', value:'42', style:'width:240px;'}),
+      el('input', {type:'number', id:sId+'-in', min:'0', max:'255', value:'42', style:'width:100px;text-align:center;'}),
+    ]),
+    el('div', {class:'card-grid', style:'margin-top:18px;'}, [
+      el('div', {class:'card bg-10', style:'text-align:center;'}, [
+        el('div', {style:'font-size:.8rem;color:var(--sys-10);font-weight:700;letter-spacing:1.5px;'}, 'ДЕСЯТИЧНОЕ'),
+        el('div', {id:sId+'-d10', class:'num num-big', style:'color:var(--sys-10);font-size:2.5rem;'}, '42'),
+      ]),
+      el('div', {class:'card bg-2', style:'text-align:center;'}, [
+        el('div', {style:'font-size:.8rem;color:var(--sys-2);font-weight:700;letter-spacing:1.5px;'}, 'ДВОИЧНОЕ'),
+        el('div', {id:sId+'-d2', class:'num num-big', style:'color:var(--sys-2);font-size:2rem;letter-spacing:3px;'}, '00101010'),
+      ]),
+      el('div', {class:'card bg-8', style:'text-align:center;'}, [
+        el('div', {style:'font-size:.8rem;color:var(--sys-8);font-weight:700;letter-spacing:1.5px;'}, 'ВОСЬМЕРИЧНОЕ'),
+        el('div', {id:sId+'-d8', class:'num num-big', style:'color:var(--sys-8);font-size:2.5rem;'}, '52'),
+      ]),
+      el('div', {class:'card bg-16', style:'text-align:center;'}, [
+        el('div', {style:'font-size:.8rem;color:var(--sys-16);font-weight:700;letter-spacing:1.5px;'}, '16-РИЧНОЕ'),
+        el('div', {id:sId+'-d16', class:'num num-big', style:'color:var(--sys-16);font-size:2.5rem;'}, '2A'),
+      ]),
+    ]),
+  ]));
+  setTimeout(()=>{
+    const range = document.getElementById(sId+'-range');
+    const inp = document.getElementById(sId+'-in');
+    function update(n){
+      n = Math.max(0, Math.min(255, n|0));
+      range.value = n; inp.value = n;
+      document.getElementById(sId+'-d10').textContent = String(n);
+      document.getElementById(sId+'-d2').textContent = n.toString(2).padStart(8,'0');
+      document.getElementById(sId+'-d8').textContent = n.toString(8);
+      document.getElementById(sId+'-d16').textContent = n.toString(16).toUpperCase();
+    }
+    range.oninput = ()=>update(parseInt(range.value));
+    inp.oninput = ()=>update(parseInt(inp.value)||0);
+  }, 50);
+
+  // Где используется
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🌐 Где встречаются 8 и 16-ричные?'),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card', style:'border-color:var(--sys-16);'}, [
+        el('h3', {style:'color:var(--sys-16);'}, '🎨 Цвета в Web'),
+        el('p', {html:'CSS-цвет <span class="num" style="background:#FF6B35;color:#fff;padding:2px 8px;border-radius:4px;">#FF6B35</span> — это RGB-код в 16-ричной системе. <span class="num">FF</span>=255 — полная яркость канала.'}),
+      ]),
+      el('div', {class:'card', style:'border-color:var(--sys-16);'}, [
+        el('h3', {style:'color:var(--sys-16);'}, '💾 Адреса памяти'),
+        el('p', {html:'Программисты пишут адреса в 16-ричной — короче и удобнее: <span class="num" style="font-family:monospace;">0x7FFF</span> вместо длинной двоичной записи.'}),
+      ]),
+      el('div', {class:'card', style:'border-color:var(--sys-8);'}, [
+        el('h3', {style:'color:var(--sys-8);'}, '🐧 Права в Linux'),
+        el('p', {html:'Команда <span class="num" style="font-family:monospace;">chmod 755</span> использует 8-ричную систему: каждая цифра = 3 бита прав (чтение, запись, исполнение).'}),
+      ]),
+    ]),
+  ]));
+
+  // Мнемоники
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🧠 Запоминаем'),
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '🐙'),
+      el('div', {}, [
+        el('strong', {}, 'Восьмеричная — Осьминог:'),
+        el('p', {html:'У осьминога 8 щупалец — а у восьмеричной системы 8 цифр (0–7). Идеальная мнемоника для дворца памяти: в башне Окта живёт огромный осьминог-хранитель!'}),
+      ]),
+    ]),
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '🎨'),
+      el('div', {}, [
+        el('strong', {}, '16-ричная — Палитра художника:'),
+        el('p', {html:'Художник смешивает 16 базовых цветов. Первые 10 — десятичные цифры, потом первые 6 букв алфавита. Когда увидишь A, B, C, D, E, F — представь радугу!'}),
+      ]),
+    ]),
+    el('div', {class:'callout warn'}, [
+      el('strong', {}, '⚠️ Не путай: '),
+      el('span', {html:'В 16-ричной A=10, B=11... F=15. Это <strong>цифры</strong> (одна цифра!), а не двузначные числа. <span class="num">A3</span> в 16-ричной — это <strong>двузначное</strong> число (a=10, потом 3).'}),
+    ]),
+  ]));
+
+  // Тест
+  const qId8 = 'l8q-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✅ Проверь себя'),
+    el('div', {id:qId8})
+  ]));
+  setTimeout(()=>{
+    buildQuiz(qId8, [
+      { q:'Сколько цифр в 16-ричной системе?', opts:['10','12','15','16'], correct:3, explain:'16: цифры 0–9 и буквы A, B, C, D, E, F.' },
+      { q:'Чему равна цифра C в 16-ричной?', opts:['10','11','12','13'], correct:2, explain:'A=10, B=11, C=12, D=13, E=14, F=15.' },
+      { q:'Сколько битов «упаковывается» в одну 8-ричную цифру?', opts:['2','3','4','8'], correct:1, explain:'Так как 2³=8 — одна 8-ричная цифра ровно 3 бита.' },
+      { q:'Какая запись НЕВОЗМОЖНА в 16-ричной?', opts:['7B5','GH9','FFFF','C0DE'], correct:1, explain:'G и H не входят в алфавит 16-ричной системы — он заканчивается на F.' },
+    ]);
+  }, 50);
+};
+
+/* ============================================================
+   УРОК 9: ТРИАДЫ И ТЕТРАДЫ
+   ============================================================ */
+Lessons[8].render = function(root){
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🎯 Молниеносный перевод 2 ↔ 8 ↔ 16'),
+    el('p', {html:'Перевод между двоичной, восьмеричной и 16-ричной системами можно делать <strong>почти мгновенно</strong> — без деления и развёрнутых сумм. Метод опирается на удивительное совпадение:'}),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card bg-2', style:'text-align:center;'}, [
+        el('div', {style:'font-size:1.6rem;'}, '2³ = 8'),
+        el('div', {style:'color:var(--text-dim);margin-top:6px;'}, '3 бита кодируют ровно 8 значений'),
+      ]),
+      el('div', {class:'card bg-2', style:'text-align:center;'}, [
+        el('div', {style:'font-size:1.6rem;'}, '2⁴ = 16'),
+        el('div', {style:'color:var(--text-dim);margin-top:6px;'}, '4 бита кодируют ровно 16 значений'),
+      ]),
+    ]),
+    el('div', {class:'callout tip'}, [
+      el('strong', {}, '🔑 Главная мысль: '),
+      el('span', {html:'Каждая 8-ричная цифра ↔ ровно <strong>3 бита</strong> (триада). Каждая 16-ричная цифра ↔ ровно <strong>4 бита</strong> (тетрада). Поэтому можно просто разбивать двоичное число на группы и каждую группу заменять одной цифрой!'}),
+    ]),
+  ]));
+
+  // Триады
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {style:'color:var(--sys-8);'}, '🔢 Триады (8-ричная)'),
+    el('p', {html:'Каждая <strong>триада</strong> (3 бита) — это одна цифра 8-ричной системы:'}),
+    el('div', {style:'overflow-x:auto;'}, [
+      el('table', {class:'std', style:'min-width:520px;'}, [
+        el('thead', {}, [
+          el('tr', {}, [el('th', {}, 'Триада (2)'), el('th', {style:'color:var(--sys-8);'}, 'Цифра (8)'), el('th', {}, 'Значение (10)')])
+        ]),
+        el('tbody', {}, Array.from({length:8}, (_,i)=>i).map(n => el('tr', {}, [
+          el('td', {style:'color:var(--sys-2);font-weight:700;'}, n.toString(2).padStart(3,'0')),
+          el('td', {style:'color:var(--sys-8);font-weight:700;font-size:1.2rem;'}, String(n)),
+          el('td', {}, String(n)),
+        ])))
+      ]),
+    ]),
+    el('div', {class:'callout warn'}, [
+      el('strong', {}, '📝 Алгоритм 2 → 8: '),
+      el('ol', {style:'margin-left:20px;margin-top:8px;'}, [
+        el('li', {html:'Разбей двоичное число на группы по 3 бита, начиная <strong>справа</strong>'}),
+        el('li', {html:'Если в крайней левой группе меньше 3 битов — допиши слева нули'}),
+        el('li', {html:'Каждую триаду замени её 8-ричной цифрой'}),
+      ]),
+    ]),
+    el('div', {class:'callout tip', style:'text-align:center;'}, [
+      el('p', {html:'<strong>Пример:</strong> переведём <span class="num s-2">10110101₂</span> → 8'}),
+      el('div', {style:'font-family:monospace;font-size:1.4rem;letter-spacing:4px;margin:10px 0;'}, [
+        el('span', {style:'color:var(--text-dim);'}, '0'),
+        el('span', {style:'background:rgba(255,157,84,.15);padding:2px 6px;border:1px solid var(--sys-8);border-radius:4px;color:var(--sys-2);'}, '0 1 0'),
+        el('span', {style:'margin:0 4px;'}, ' '),
+        el('span', {style:'background:rgba(255,157,84,.15);padding:2px 6px;border:1px solid var(--sys-8);border-radius:4px;color:var(--sys-2);'}, '1 1 0'),
+        el('span', {style:'margin:0 4px;'}, ' '),
+        el('span', {style:'background:rgba(255,157,84,.15);padding:2px 6px;border:1px solid var(--sys-8);border-radius:4px;color:var(--sys-2);'}, '1 0 1'),
+      ]),
+      el('div', {style:'font-family:monospace;font-size:1.6rem;color:var(--sys-8);font-weight:700;'}, '↓  ↓  ↓'),
+      el('div', {style:'font-family:monospace;font-size:1.8rem;'}, [
+        el('span', {style:'color:var(--sys-8);font-weight:700;letter-spacing:8px;'}, '2 6 5'),
+      ]),
+      el('div', {style:'margin-top:8px;'}, [
+        el('span', {class:'num', style:'color:var(--sys-2);'}, '10110101'),
+        el('sub', {}, '2'),
+        el('span', {style:'margin:0 8px;'}, '='),
+        el('span', {class:'num', style:'color:var(--sys-8);'}, '265'),
+        el('sub', {}, '8'),
+      ]),
+    ]),
+  ]));
+
+  // Тетрады
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {style:'color:var(--sys-16);'}, '🎨 Тетрады (16-ричная)'),
+    el('p', {html:'Каждая <strong>тетрада</strong> (4 бита) — это одна цифра 16-ричной системы. Учить таблицу не обязательно, но полезно:'}),
+    el('div', {style:'overflow-x:auto;'}, [
+      el('table', {class:'std', style:'min-width:520px;'}, [
+        el('thead', {}, [
+          el('tr', {}, [el('th', {}, 'Тетрада (2)'), el('th', {style:'color:var(--sys-16);'}, 'Цифра (16)'), el('th', {}, 'Значение (10)')])
+        ]),
+        el('tbody', {}, Array.from({length:16}, (_,i)=>i).map(n => el('tr', {}, [
+          el('td', {style:'color:var(--sys-2);font-weight:700;'}, n.toString(2).padStart(4,'0')),
+          el('td', {style:'color:var(--sys-16);font-weight:700;font-size:1.2rem;'}, n.toString(16).toUpperCase()),
+          el('td', {}, String(n)),
+        ])))
+      ]),
+    ]),
+    el('div', {class:'callout warn'}, [
+      el('strong', {}, '📝 Алгоритм 2 → 16: '),
+      el('ol', {style:'margin-left:20px;margin-top:8px;'}, [
+        el('li', {html:'Разбей двоичное число на группы по 4 бита справа налево'}),
+        el('li', {html:'Допиши нули в крайнюю левую группу при необходимости'}),
+        el('li', {html:'Каждую тетраду замени её 16-ричной цифрой'}),
+      ]),
+    ]),
+  ]));
+
+  // Интерактивный конвертер
+  const cvId = 'l9-cv-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🛠 Конвертер с подсветкой групп'),
+    el('p', {}, 'Введи двоичное число — увидишь, как оно разбивается на триады и тетрады:'),
+    el('div', {class:'input-row', style:'justify-content:center;'}, [
+      el('label', {for:cvId+'-bin'}, 'Двоичное:'),
+      el('input', {type:'text', id:cvId+'-bin', value:'10110101', style:'width:200px;font-size:1.2rem;text-align:center;letter-spacing:3px;'}),
+    ]),
+    el('div', {style:'margin-top:18px;'}, [
+      el('div', {class:'card bg-8'}, [
+        el('h3', {style:'color:var(--sys-8);text-align:center;'}, 'Разбиение на триады (по 3 бита) → 8-ричная'),
+        el('div', {id:cvId+'-tri', style:'text-align:center;font-family:monospace;font-size:1.6rem;margin:14px 0;letter-spacing:3px;'}),
+        el('div', {id:cvId+'-tri-res', style:'text-align:center;font-size:1.4rem;'}),
+      ]),
+      el('div', {class:'card bg-16', style:'margin-top:14px;'}, [
+        el('h3', {style:'color:var(--sys-16);text-align:center;'}, 'Разбиение на тетрады (по 4 бита) → 16-ричная'),
+        el('div', {id:cvId+'-tet', style:'text-align:center;font-family:monospace;font-size:1.6rem;margin:14px 0;letter-spacing:3px;'}),
+        el('div', {id:cvId+'-tet-res', style:'text-align:center;font-size:1.4rem;'}),
+      ]),
+    ]),
+  ]));
+  setTimeout(()=>{
+    const inp = document.getElementById(cvId+'-bin');
+    function update(){
+      let s = inp.value.replace(/[^01]/g,'');
+      if(!s){
+        document.getElementById(cvId+'-tri').textContent='—';
+        document.getElementById(cvId+'-tri-res').textContent='';
+        document.getElementById(cvId+'-tet').textContent='—';
+        document.getElementById(cvId+'-tet-res').textContent='';
+        return;
+      }
+      // Триады
+      const padded3 = s.padStart(Math.ceil(s.length/3)*3, '0');
+      const triads = padded3.match(/.{3}/g);
+      const triHtml = triads.map((t,i)=>{
+        const lead = (i===0 && s.length<padded3.length) ? '<span style="color:var(--text-dim);">'+t.slice(0, padded3.length - s.length)+'</span>' + t.slice(padded3.length - s.length) : t;
+        return '<span style="background:rgba(255,157,84,.2);border:2px solid var(--sys-8);padding:4px 10px;border-radius:6px;color:var(--sys-2);margin:0 4px;display:inline-block;">'+lead+'</span>';
+      }).join('');
+      const tri8 = triads.map(t=>parseInt(t,2)).join('');
+      document.getElementById(cvId+'-tri').innerHTML = triHtml;
+      document.getElementById(cvId+'-tri-res').innerHTML = '↓<br><span class="num" style="color:var(--sys-8);font-size:2rem;letter-spacing:6px;font-weight:700;">'+tri8+'</span><sub>8</sub>';
+
+      // Тетрады
+      const padded4 = s.padStart(Math.ceil(s.length/4)*4, '0');
+      const tetrads = padded4.match(/.{4}/g);
+      const tetHtml = tetrads.map((t,i)=>{
+        return '<span style="background:rgba(210,168,255,.2);border:2px solid var(--sys-16);padding:4px 10px;border-radius:6px;color:var(--sys-2);margin:0 4px;display:inline-block;">'+t+'</span>';
+      }).join('');
+      const tet16 = tetrads.map(t=>parseInt(t,2).toString(16).toUpperCase()).join('');
+      document.getElementById(cvId+'-tet').innerHTML = tetHtml;
+      document.getElementById(cvId+'-tet-res').innerHTML = '↓<br><span class="num" style="color:var(--sys-16);font-size:2rem;letter-spacing:6px;font-weight:700;">'+tet16+'</span><sub>16</sub>';
+    }
+    inp.addEventListener('input', update);
+    update();
+  }, 50);
+
+  // Обратный перевод
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🔁 Обратный перевод (8 / 16 → 2)'),
+    el('p', {html:'Просто <strong>замени каждую цифру её триадой/тетрадой</strong>:'}),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card bg-8', style:'text-align:center;'}, [
+        el('div', {style:'color:var(--sys-8);font-weight:700;'}, '8 → 2: каждая цифра = 3 бита'),
+        el('div', {style:'font-family:monospace;font-size:1.3rem;margin-top:10px;line-height:2;'}, [
+          el('span', {style:'color:var(--sys-8);font-weight:700;'}, '7 4 3'),
+          el('br'),
+          el('span', {style:'color:var(--sys-8);'}, '↓'),
+          el('br'),
+          el('span', {style:'color:var(--sys-2);'}, '111 100 011'),
+        ]),
+        el('div', {style:'margin-top:6px;font-family:monospace;'}, '743₈ = 111100011₂'),
+      ]),
+      el('div', {class:'card bg-16', style:'text-align:center;'}, [
+        el('div', {style:'color:var(--sys-16);font-weight:700;'}, '16 → 2: каждая цифра = 4 бита'),
+        el('div', {style:'font-family:monospace;font-size:1.3rem;margin-top:10px;line-height:2;'}, [
+          el('span', {style:'color:var(--sys-16);font-weight:700;'}, 'F A 2'),
+          el('br'),
+          el('span', {style:'color:var(--sys-16);'}, '↓'),
+          el('br'),
+          el('span', {style:'color:var(--sys-2);'}, '1111 1010 0010'),
+        ]),
+        el('div', {style:'margin-top:6px;font-family:monospace;'}, 'FA2₁₆ = 111110100010₂'),
+      ]),
+    ]),
+  ]));
+
+  // Мнемоника
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '✂️'),
+      el('div', {}, [
+        el('strong', {}, 'Запомни через образ:'),
+        el('p', {html:'Двоичная строка — это <strong>длинная колбаса</strong>. Чтобы съесть удобно, нарезаешь её на кусочки: <span class="s-8">по 3 бита</span> для 8-ричной или <span class="s-16">по 4 бита</span> для 16-ричной. Нарезать всегда начинай <strong>с правого конца</strong> (с младших разрядов)!'}),
+      ]),
+    ]),
+    el('div', {class:'callout warn'}, [
+      el('strong', {}, '⚠️ Помни: '),
+      el('span', {html:'Группы режутся <strong>с конца числа</strong>! Если осталось меньше битов в крайней левой группе — добавь нули слева. Иначе получишь неправильный ответ.'}),
+    ]),
+  ]));
+
+  // Тест
+  const qId9 = 'l9q-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✅ Проверь себя'),
+    el('div', {id:qId9})
+  ]));
+  setTimeout(()=>{
+    buildQuiz(qId9, [
+      { q:'Сколько бит в одной 8-ричной цифре?', opts:['2','3','4','8'], correct:1, explain:'2³ = 8 → одна 8-ричная цифра кодируется тремя битами.' },
+      { q:'Сколько бит в одной 16-ричной цифре?', opts:['2','3','4','16'], correct:2, explain:'2⁴ = 16 → одна 16-ричная цифра кодируется четырьмя битами.' },
+      { q:'С какого конца числа надо начинать разбивку на триады/тетрады?', opts:['Слева','Справа','С середины','Без разницы'], correct:1, explain:'Только справа! Иначе сместятся разряды.' },
+      { q:'1011₂ → ? в 16-ричной', opts:['9','A','B','C'], correct:2, explain:'1011₂ = 8+2+1 = 11. В 16-ричной 11 = B.' },
+      { q:'5C₁₆ → ? в двоичной', opts:['1011100','01011100','01010110','11000'], correct:1, explain:'5 = 0101, C = 1100. Итого: 0101 1100 = 01011100.' },
+    ]);
+  }, 50);
+};
+
+/* ============================================================
+   УРОК 10: ДВОИЧНАЯ АРИФМЕТИКА
+   ============================================================ */
+Lessons[9].render = function(root){
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🧮 Арифметика «по-двоичному»'),
+    el('p', {html:'Хорошая новость: в двоичной системе арифметика <strong>проще</strong>, чем в десятичной — потому что цифр всего две. Таблицы сложения и умножения помещаются в 4 строчки!'}),
+  ]));
+
+  // Сложение
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '➕ Сложение'),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('h3', {style:'color:var(--gold);'}, 'Таблица сложения'),
+        el('table', {class:'std', style:'margin:0 auto;'}, [
+          el('tbody', {}, [
+            ['0 + 0','=','0'],
+            ['0 + 1','=','1'],
+            ['1 + 0','=','1'],
+            ['1 + 1','=','10','← перенос!'],
+          ].map(row => el('tr', {}, row.map((c,i)=>el('td', {style:i===2?'color:var(--sys-2);font-weight:700;':(i===3?'color:var(--accent);':'')}, c))))
+        ]),
+      ]),
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('h3', {style:'color:var(--gold);'}, 'Главное правило'),
+        el('p', {html:'Когда <strong>1 + 1 = 10₂</strong>, в текущем разряде остаётся 0, а единичка переносится в следующий разряд (как 9+1=10 в десятичной).'}),
+        el('div', {style:'margin-top:14px;font-family:monospace;font-size:1.4rem;'}, [
+          el('div', {style:'color:var(--accent);font-size:.9rem;'}, '↓ перенос'),
+          el('div', {style:'color:var(--accent);font-size:.85rem;'}, '1'),
+          el('div', {style:'color:var(--sys-2);'}, '_  1'),
+          el('div', {style:'color:var(--sys-2);'}, '+ 1'),
+          el('div', {style:'border-top:1px solid var(--text-dim);padding-top:4px;color:var(--gold);'}, '1 0'),
+        ]),
+      ]),
+    ]),
+  ]));
+
+  // Анимированное сложение
+  const aId = 'l10-a-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🎬 Сложение «в столбик» с анимацией'),
+    el('p', {}, 'Введи два двоичных числа — увидишь пошаговое сложение с переносами:'),
+    el('div', {class:'input-row', style:'justify-content:center;'}, [
+      el('label', {}, 'Число 1:'),
+      el('input', {type:'text', id:aId+'-x', value:'1011', style:'width:140px;text-align:center;letter-spacing:3px;'}),
+      el('label', {}, '+ Число 2:'),
+      el('input', {type:'text', id:aId+'-y', value:'1101', style:'width:140px;text-align:center;letter-spacing:3px;'}),
+      el('button', {class:'btn', id:aId+'-go'}, 'Сложить'),
+      el('button', {class:'btn btn-secondary', id:aId+'-rand'}, '🎲'),
+    ]),
+    el('div', {id:aId+'-out', style:'margin-top:16px;text-align:center;font-family:monospace;'}),
+  ]));
+  setTimeout(()=>{
+    const x = document.getElementById(aId+'-x');
+    const y = document.getElementById(aId+'-y');
+    const out = document.getElementById(aId+'-out');
+    function go(){
+      const a = x.value.replace(/[^01]/g,'') || '0';
+      const b = y.value.replace(/[^01]/g,'') || '0';
+      const len = Math.max(a.length, b.length) + 1;
+      const A = a.padStart(len, '0');
+      const B = b.padStart(len, '0');
+      let carry = 0;
+      const result = [];
+      const carries = [];
+      for(let i=len-1;i>=0;i--){
+        const sum = parseInt(A[i]) + parseInt(B[i]) + carry;
+        result.unshift(sum % 2);
+        carries.unshift(Math.floor(sum/2));
+        carry = Math.floor(sum/2);
+      }
+      // удалить лидирующий ноль
+      let resStr = result.join('');
+      while(resStr.length > 1 && resStr[0]==='0') resStr = resStr.slice(1);
+
+      out.innerHTML = '';
+      const tbl = el('table', {style:'margin:0 auto;font-size:1.6rem;font-family:monospace;'});
+      // строка переносов
+      const trC = el('tr', {});
+      trC.appendChild(el('td', {style:'color:var(--accent);font-size:.9rem;text-align:right;padding-right:14px;'}, 'переносы'));
+      // переносы сдвинуты влево от результата (carry для разряда i относится к разряду i-1)
+      for(let i=0;i<len;i++){
+        const c = i<len-1 ? carries[i+1] : 0; // ?
+        // Carry from position i+1 lands at position i
+        const cVal = i<len-1 ? carries[i+1] : '';
+        trC.appendChild(el('td', {style:'color:var(--accent);text-align:center;width:34px;'}, String(cVal||'')));
+      }
+      tbl.appendChild(trC);
+      // строка x
+      const trA = el('tr', {});
+      trA.appendChild(el('td', {style:'color:var(--text-dim);text-align:right;padding-right:14px;'}, ''));
+      A.split('').forEach(d=>trA.appendChild(el('td', {style:'color:var(--sys-2);text-align:center;width:34px;'}, d)));
+      tbl.appendChild(trA);
+      // строка y
+      const trB = el('tr', {});
+      trB.appendChild(el('td', {style:'color:var(--text-dim);text-align:right;padding-right:14px;'}, '+'));
+      B.split('').forEach(d=>trB.appendChild(el('td', {style:'color:var(--sys-2);text-align:center;'}, d)));
+      tbl.appendChild(trB);
+      // линия
+      const trL = el('tr', {});
+      trL.appendChild(el('td'));
+      for(let i=0;i<len;i++) trL.appendChild(el('td', {style:'border-top:2px solid var(--gold);height:6px;'}, ''));
+      tbl.appendChild(trL);
+      // строка результата
+      const trR = el('tr', {});
+      trR.appendChild(el('td'));
+      result.forEach(d=>trR.appendChild(el('td', {style:'color:var(--gold);font-weight:700;text-align:center;'}, String(d))));
+      tbl.appendChild(trR);
+      out.appendChild(tbl);
+
+      // Проверка через десятичную
+      const decA = parseInt(a, 2);
+      const decB = parseInt(b, 2);
+      const decSum = decA + decB;
+      out.appendChild(el('div', {class:'callout tip', style:'margin-top:14px;text-align:left;'}, [
+        el('strong', {}, '✓ Проверка через десятичную: '),
+        el('div', {style:'font-family:monospace;font-size:1.05rem;margin-top:6px;'}, [
+          el('span', {class:'num', style:'color:var(--sys-2);'}, a),
+          el('sub', {}, '2'), ' = ',
+          el('span', {style:'color:var(--gold);'}, String(decA)),
+          ', ',
+          el('span', {class:'num', style:'color:var(--sys-2);'}, b),
+          el('sub', {}, '2'), ' = ',
+          el('span', {style:'color:var(--gold);'}, String(decB)),
+          el('br'),
+          el('span', {style:'color:var(--gold);'}, decA + ' + ' + decB + ' = ' + decSum),
+          ' = ',
+          el('span', {class:'num', style:'color:var(--sys-2);'}, decSum.toString(2)),
+          el('sub', {}, '2'),
+          ' ',
+          (decSum.toString(2) === resStr) ? el('span', {style:'color:var(--success);'}, '✓ совпадает!') : el('span', {style:'color:var(--error);'}, '✗ ошибка!'),
+        ]),
+      ]));
+    }
+    document.getElementById(aId+'-go').onclick = go;
+    document.getElementById(aId+'-rand').onclick = ()=>{
+      x.value = randInt(1,255).toString(2);
+      y.value = randInt(1,255).toString(2);
+      go();
+    };
+    go();
+  }, 50);
+
+  // Вычитание
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '➖ Вычитание'),
+    el('p', {html:'Таблица вычитания тоже простая. Главное правило — <strong>заём из соседнего разряда</strong>:'}),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('h3', {style:'color:var(--gold);'}, 'Таблица'),
+        el('table', {class:'std', style:'margin:0 auto;'}, [
+          el('tbody', {}, [
+            ['0 − 0','=','0'],
+            ['1 − 0','=','1'],
+            ['1 − 1','=','0'],
+            ['10 − 1','=','1','(заём)'],
+          ].map(row => el('tr', {}, row.map((c,i)=>el('td', {style:i===2?'color:var(--sys-2);font-weight:700;':(i===3?'color:var(--accent);':'')}, c))))
+        ]),
+      ]),
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('h3', {style:'color:var(--gold);'}, 'Пример: 110 − 11'),
+        el('div', {style:'font-family:monospace;font-size:1.3rem;line-height:1.8;'}, [
+          el('div', {}, '   1 1 0'),
+          el('div', {}, ' −   1 1'),
+          el('div', {style:'border-top:2px solid var(--gold);padding-top:4px;color:var(--gold);font-weight:700;'}, '   0 1 1'),
+        ]),
+        el('div', {style:'margin-top:8px;color:var(--text-dim);font-size:.9rem;'}, '6 − 3 = 3 ✓'),
+      ]),
+    ]),
+  ]));
+
+  // Умножение
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✖️ Умножение'),
+    el('p', {html:'Самая лёгкая операция в двоичной арифметике! Умножение сводится к сложению сдвинутых строк.'}),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('h3', {style:'color:var(--gold);'}, 'Таблица'),
+        el('table', {class:'std', style:'margin:0 auto;'}, [
+          el('tbody', {}, [
+            ['0 × 0','=','0'],
+            ['0 × 1','=','0'],
+            ['1 × 0','=','0'],
+            ['1 × 1','=','1'],
+          ].map(row => el('tr', {}, row.map((c,i)=>el('td', {style:i===2?'color:var(--sys-2);font-weight:700;':''}, c))))
+        ]),
+      ]),
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('h3', {style:'color:var(--gold);'}, 'Пример: 11 × 101'),
+        el('div', {style:'font-family:monospace;font-size:1.2rem;line-height:1.8;'}, [
+          el('div', {}, '   1 1'),
+          el('div', {}, ' × 1 0 1'),
+          el('div', {style:'border-top:1px solid var(--text-dim);padding-top:4px;'}, '   1 1'),
+          el('div', {}, ' 0 0'),
+          el('div', {}, '1 1'),
+          el('div', {style:'border-top:2px solid var(--gold);padding-top:4px;color:var(--gold);font-weight:700;'}, '1 1 1 1'),
+        ]),
+        el('div', {style:'margin-top:8px;color:var(--text-dim);font-size:.9rem;'}, '3 × 5 = 15 ✓'),
+      ]),
+    ]),
+    el('div', {class:'callout tip'}, [
+      el('strong', {}, '🪄 Хитрость: '),
+      'Умножение на 2 в двоичной = сдвиг влево на 1 позицию (как умножение на 10 в десятичной). Так компьютеры умножают и делят сверхбыстро!',
+    ]),
+  ]));
+
+  // Мнемоника
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('div', {class:'callout mnemo'}, [
+      el('div', {class:'mnemo-icon'}, '🚂'),
+      el('div', {}, [
+        el('strong', {}, 'Запомни через образ:'),
+        el('p', {html:'Сложение в двоичной — как <strong>паровозик с вагончиками</strong>. На каждой станции (разряде) проверяешь: если набралось 2 пассажира (1+1) — один остаётся, а второй переезжает в соседний вагон (перенос). Если уже был «приехавший» из предыдущего вагона — он тоже считается!'}),
+      ]),
+    ]),
+  ]));
+
+  // Тест
+  const qId10 = 'l10q-' + Math.random().toString(36).slice(2,8);
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '✅ Проверь себя'),
+    el('div', {id:qId10})
+  ]));
+  setTimeout(()=>{
+    buildQuiz(qId10, [
+      { q:'Чему равно 1 + 1 в двоичной системе?', opts:['1','2','10','11'], correct:2, explain:'1+1 = 2, а в двоичной 2 — это 10. Происходит перенос.' },
+      { q:'Чему равно 11₂ + 11₂?', opts:['100','101','110','111'], correct:2, explain:'3+3=6, в двоичной 110.' },
+      { q:'Чему равно 101₂ × 10₂?', opts:['1010','110','100','111'], correct:0, explain:'5×2=10, в двоичной 1010. Умножение на 2 = сдвиг влево!' },
+      { q:'1010₂ − 1₂ = ?', opts:['1001','1011','100','111'], correct:0, explain:'10 − 1 = 9, в двоичной 1001.' },
+      { q:'Самое простое в умножении: ___ × 2 = сдвиг.', opts:['любое число','1','0','степень 2'], correct:0, explain:'Любое двоичное число × 2 = сдвиг влево на 1 (как ×10 в десятичной).' },
+    ]);
+  }, 50);
+};
+
+/* ============================================================
+   3D-ДВОРЕЦ ПАМЯТИ
+   ============================================================ */
+const Palace = {
+  scene:null, camera:null, renderer:null,
+  player:{ pos:new THREE.Vector3(0,1.7,18), pitch:0, yaw:0 },
+  velocity:new THREE.Vector3(),
+  keys:{},
+  hotspots:[],
+  rafId:null,
+  active:false,
+  onTooltip:null,
+  init(canvas, hudTooltip){
+    if(this.scene) return;
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x0a0e27);
+    this.scene.fog = new THREE.Fog(0x0a0e27, 30, 100);
+    this.camera = new THREE.PerspectiveCamera(72, W/H, 0.1, 200);
+    this.camera.position.copy(this.player.pos);
+    this.renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+    this.renderer.setSize(W, H, false);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // Звёзды
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 800;
+    const positions = new Float32Array(starCount*3);
+    for(let i=0;i<starCount;i++){
+      const r = 80 + Math.random()*40;
+      const phi = Math.acos(1 - 2*Math.random());
+      const theta = Math.random()*Math.PI*2;
+      positions[i*3] = r*Math.sin(phi)*Math.cos(theta);
+      positions[i*3+1] = Math.abs(r*Math.cos(phi)) + 5;
+      positions[i*3+2] = r*Math.sin(phi)*Math.sin(theta);
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const starMat = new THREE.PointsMaterial({color:0xffffff, size:0.4, sizeAttenuation:true});
+    this.scene.add(new THREE.Points(starGeo, starMat));
+
+    // Свет
+    this.scene.add(new THREE.AmbientLight(0x4040ff, 0.45));
+    const moon = new THREE.DirectionalLight(0xc0d0ff, 0.7);
+    moon.position.set(20, 30, 10);
+    moon.castShadow = true;
+    moon.shadow.mapSize.set(1024,1024);
+    moon.shadow.camera.left = -40; moon.shadow.camera.right = 40;
+    moon.shadow.camera.top = 40; moon.shadow.camera.bottom = -40;
+    this.scene.add(moon);
+    const fill = new THREE.HemisphereLight(0xffd166, 0x0a0e27, 0.35);
+    this.scene.add(fill);
+
+    // Пол
+    const floorTex = this._makeCheckerTexture(0x1a1f3a, 0x141a30, 6);
+    floorTex.repeat.set(20,20);
+    floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(120,120),
+      new THREE.MeshStandardMaterial({map:floorTex, roughness:.9})
+    );
+    floor.rotation.x = -Math.PI/2;
+    floor.receiveShadow = true;
+    this.scene.add(floor);
+
+    // Центральная стела
+    const stelaGroup = new THREE.Group();
+    const stela = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.7, 1, 4, 8),
+      new THREE.MeshStandardMaterial({color:0xffd166, emissive:0xffd166, emissiveIntensity:.2, metalness:.5, roughness:.4})
+    );
+    stela.position.y = 2;
+    stela.castShadow = true;
+    stelaGroup.add(stela);
+    const stelaTop = new THREE.Mesh(
+      new THREE.SphereGeometry(0.9, 16, 12),
+      new THREE.MeshStandardMaterial({color:0xfff3b0, emissive:0xffd166, emissiveIntensity:.4})
+    );
+    stelaTop.position.y = 4.4;
+    stelaGroup.add(stelaTop);
+    this.scene.add(stelaGroup);
+    this._signFor(stelaGroup, 'Дворец Систем Счисления', 'Прогуляйся к каждой башне.\nНаведись на сияющие предметы.', 0xffd166, [0,5.5,0]);
+
+    this.hotspots.push({
+      pos: new THREE.Vector3(0,2,0), radius: 4,
+      title:'Центр Дворца',
+      info:'Перед тобой — центральная стела. Четыре башни вокруг неё хранят мнемоники для четырёх систем счисления:\n\n🟢 ДЕКАДА — десятичная (10)\n🔵 БИНАР — двоичная (2)\n🟠 ОКТА — восьмеричная (8)\n🟣 ГЕКСА — шестнадцатеричная (16)\n\nПодойди к башне и наведи взгляд на её сокровища — они расскажут о системе.'
+    });
+
+    // 4 башни
+    const towers = [
+      { name:'ДЕКАДА', system:10, pos:new THREE.Vector3(-15,0,-15), color:0x7ee787, icon:'10' },
+      { name:'БИНАР',  system:2,  pos:new THREE.Vector3( 15,0,-15), color:0x58a6ff, icon:'2' },
+      { name:'ОКТА',   system:8,  pos:new THREE.Vector3(-15,0, 15), color:0xff9d54, icon:'8' },
+      { name:'ГЕКСА',  system:16, pos:new THREE.Vector3( 15,0, 15), color:0xd2a8ff, icon:'16' },
+    ];
+    towers.forEach(t => this._buildTower(t));
+
+    // Стены забора (декоративно)
+    this._buildPerimeter();
+
+    // Управление
+    this._installControls(canvas);
+    this.onTooltip = (text, title, color)=>{
+      if(text) hudTooltip.show(text, title, color);
+      else hudTooltip.hide();
+    };
+  },
+
+  _makeCheckerTexture(c1, c2, size){
+    const c = document.createElement('canvas');
+    c.width = c.height = size*2;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#'+c1.toString(16).padStart(6,'0');
+    ctx.fillRect(0,0,size,size);
+    ctx.fillRect(size,size,size,size);
+    ctx.fillStyle = '#'+c2.toString(16).padStart(6,'0');
+    ctx.fillRect(size,0,size,size);
+    ctx.fillRect(0,size,size,size);
+    return new THREE.CanvasTexture(c);
+  },
+
+  _signFor(parent, title, text, color, position){
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = 'rgba(10, 14, 39, 0.9)';
+    ctx.fillRect(0,0,c.width,c.height);
+    ctx.strokeStyle = '#'+color.toString(16).padStart(6,'0');
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8,8,c.width-16,c.height-16);
+    ctx.fillStyle = '#'+color.toString(16).padStart(6,'0');
+    ctx.font = 'bold 44px Segoe UI';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, c.width/2, 70);
+    ctx.fillStyle = '#e8eaf6';
+    ctx.font = '24px Segoe UI';
+    text.split('\n').forEach((line,i)=>{
+      ctx.fillText(line, c.width/2, 130+i*32);
+    });
+    const tex = new THREE.CanvasTexture(c);
+    const sign = new THREE.Mesh(
+      new THREE.PlaneGeometry(4, 2),
+      new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide})
+    );
+    sign.position.set(...position);
+    parent.add(sign);
+    return sign;
+  },
+
+  _buildTower(t){
+    const group = new THREE.Group();
+    group.position.copy(t.pos);
+
+    // Основание
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(4, 4.5, 1, 16),
+      new THREE.MeshStandardMaterial({color:0x2a3568, roughness:.85})
+    );
+    base.position.y = 0.5;
+    base.receiveShadow = true; base.castShadow = true;
+    group.add(base);
+
+    // Стены башни
+    const wall = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.4, 3.6, 9, 16, 1, true),
+      new THREE.MeshStandardMaterial({color:0x3a4576, roughness:.9, side:THREE.DoubleSide})
+    );
+    wall.position.y = 5.5;
+    wall.castShadow = true;
+    group.add(wall);
+
+    // Крыша
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(4.2, 4, 16),
+      new THREE.MeshStandardMaterial({color:t.color, emissive:t.color, emissiveIntensity:.25, roughness:.5})
+    );
+    roof.position.y = 12;
+    roof.castShadow = true;
+    group.add(roof);
+
+    // Флаг сверху
+    const flagPole = new THREE.Mesh(
+      new THREE.CylinderGeometry(.04, .04, 2, 6),
+      new THREE.MeshStandardMaterial({color:0x888888})
+    );
+    flagPole.position.y = 15;
+    group.add(flagPole);
+    const flag = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.4, 0.8),
+      new THREE.MeshStandardMaterial({color:t.color, side:THREE.DoubleSide, emissive:t.color, emissiveIntensity:.4})
+    );
+    flag.position.set(0.7, 15.6, 0);
+    group.add(flag);
+
+    // Подсветка цвета системы
+    const ptLight = new THREE.PointLight(t.color, 1, 20);
+    ptLight.position.set(0, 5, 0);
+    group.add(ptLight);
+
+    // Большая цифра
+    const digitTex = this._makeDigitTexture(t.icon, t.color);
+    const digit = new THREE.Mesh(
+      new THREE.PlaneGeometry(3, 3),
+      new THREE.MeshBasicMaterial({map:digitTex, transparent:true})
+    );
+    digit.position.set(0, 7, 3.61);
+    group.add(digit);
+    const digit2 = digit.clone();
+    digit2.position.set(0, 7, -3.61);
+    digit2.rotation.y = Math.PI;
+    group.add(digit2);
+
+    // Табличка с названием
+    this._signFor(group, t.name, this._systemDescription(t.system), t.color, [0, 1.6, 4.6]);
+
+    // Содержимое башни — мнемоники
+    this._fillTower(group, t);
+
+    this.scene.add(group);
+
+    // Hotspot для tooltip
+    this.hotspots.push({
+      pos: t.pos.clone(),
+      radius: 6,
+      title: t.name+' (q='+t.system+')',
+      info: this._systemTooltip(t.system),
+      color: '#'+t.color.toString(16).padStart(6,'0'),
+    });
+  },
+
+  _systemDescription(q){
+    if(q===10) return '10 цифр: 0–9\nОснование привычной системы\nВ алфавите: 10 рук-пальцев';
+    if(q===2)  return '2 цифры: 0 и 1\nЯзык компьютера\nЛампочка ВКЛ или ВЫКЛ';
+    if(q===8)  return '8 цифр: 0–7\n3 бита = одна цифра\nКак щупальца осьминога';
+    if(q===16) return '16 цифр: 0–9, A–F\n4 бита = одна цифра\nКак палитра художника';
+    return '';
+  },
+
+  _systemTooltip(q){
+    if(q===10) return 'Декада (q=10):\n\n• Алфавит: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9\n• Самая привычная нам система\n• Пришла из Индии в V веке\n• Веса разрядов: 1, 10, 100, 1000…\n• Мнемоника: «10 пальцев на руках»';
+    if(q===2)  return 'Бинар (q=2):\n\n• Алфавит: 0 и 1\n• Язык компьютера: «есть ток / нет тока»\n• Веса разрядов: 1, 2, 4, 8, 16, 32, 64, 128, 256…\n• 8 битов = 1 байт = 256 значений\n• Мнемоника: «гирлянда лампочек»';
+    if(q===8)  return 'Окта (q=8):\n\n• Алфавит: 0, 1, 2, 3, 4, 5, 6, 7\n• Одна цифра = ровно 3 бита\n• Веса разрядов: 1, 8, 64, 512…\n• Используется в Linux (chmod 755)\n• Мнемоника: «осьминог с 8 щупальцами»';
+    if(q===16) return 'Гекса (q=16):\n\n• Алфавит: 0–9, A=10, B=11, C=12, D=13, E=14, F=15\n• Одна цифра = ровно 4 бита (тетрада)\n• Веса разрядов: 1, 16, 256, 4096…\n• Используется в HTML-цветах: #FF6B35\n• Мнемоника: «палитра из 16 красок»';
+    return '';
+  },
+
+  _makeDigitTexture(text, color){
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = 'rgba(10,14,39,0.7)';
+    ctx.beginPath();
+    ctx.arc(128,128,120,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#'+color.toString(16).padStart(6,'0');
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.fillStyle = '#'+color.toString(16).padStart(6,'0');
+    ctx.font = 'bold 140px Segoe UI';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 138);
+    return new THREE.CanvasTexture(c);
+  },
+
+  _fillTower(group, t){
+    if(t.system === 10){
+      // 10 цифровых табличек по кругу
+      for(let i=0;i<10;i++){
+        const angle = (i/10)*Math.PI*2;
+        const tex = this._makeDigitTexture(String(i), t.color);
+        const s = new THREE.Mesh(
+          new THREE.PlaneGeometry(.8,.8),
+          new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide})
+        );
+        s.position.set(Math.cos(angle)*2.2, 4 + Math.sin(i*0.6)*0.4, Math.sin(angle)*2.2);
+        s.lookAt(0, s.position.y, 0);
+        s.rotateY(Math.PI);
+        group.add(s);
+      }
+      this.hotspots.push({
+        pos: t.pos.clone().add(new THREE.Vector3(0,4,0)), radius:5,
+        title:'Кольцо 10 цифр',
+        info:'Это все цифры десятичной системы: 0–9. Любое число записывается комбинацией этих 10 знаков. Когда в разряде накапливается 10 — переходим в следующий разряд.',
+        color:'#7ee787'
+      });
+    }
+    if(t.system === 2){
+      // 8 «лампочек» — байт
+      const bits = [1,0,1,1,0,1,0,0]; // 180
+      for(let i=0;i<8;i++){
+        const x = (i-3.5)*0.8;
+        const on = bits[i];
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.32, 16, 12),
+          new THREE.MeshStandardMaterial({color: on?0xfff3b0:0x444444, emissive:on?0xffd166:0x000000, emissiveIntensity:on?0.8:0})
+        );
+        bulb.position.set(x, 5.5, 0);
+        group.add(bulb);
+        if(on){
+          const lamp = new THREE.PointLight(0xffd166, 0.6, 4);
+          lamp.position.copy(bulb.position);
+          group.add(lamp);
+        }
+        // Цоколь
+        const socket = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.18, 0.3, 8),
+          new THREE.MeshStandardMaterial({color:0x444444})
+        );
+        socket.position.set(x, 5.85, 0);
+        group.add(socket);
+        // Цифра под лампочкой
+        const tex = this._makeDigitTexture(on?'1':'0', t.color);
+        const sign = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.5, 0.5),
+          new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide})
+        );
+        sign.position.set(x, 4.6, 0);
+        group.add(sign);
+      }
+      this.hotspots.push({
+        pos: t.pos.clone().add(new THREE.Vector3(0,5.5,0)), radius:5,
+        title:'Гирлянда из 8 лампочек = 1 байт',
+        info:'Перед тобой — байт, изображённый как 8 лампочек.\nЗажжённая = 1, погасшая = 0.\n\nТекущее значение: 10110100₂ = 180₁₀.\n\nВыучи веса разрядов: 128, 64, 32, 16, 8, 4, 2, 1.',
+        color:'#58a6ff'
+      });
+    }
+    if(t.system === 8){
+      // Осьминог: голова + 8 щупалец + цифры 0-7 на концах
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(1.0, 16, 12),
+        new THREE.MeshStandardMaterial({color:0xff9d54, roughness:.6})
+      );
+      head.position.set(0, 5, 0);
+      group.add(head);
+      // Глазa
+      [-0.3, 0.3].forEach(dx=>{
+        const eye = new THREE.Mesh(
+          new THREE.SphereGeometry(0.12, 8, 8),
+          new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffffff, emissiveIntensity:.3})
+        );
+        eye.position.set(dx, 5.2, 0.92);
+        group.add(eye);
+        const pupil = new THREE.Mesh(
+          new THREE.SphereGeometry(0.05, 6, 6),
+          new THREE.MeshStandardMaterial({color:0x000000})
+        );
+        pupil.position.set(dx, 5.2, 1.02);
+        group.add(pupil);
+      });
+      // 8 щупалец
+      for(let i=0;i<8;i++){
+        const angle = (i/8)*Math.PI*2;
+        const tentacle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.15, 0.05, 1.6, 8),
+          new THREE.MeshStandardMaterial({color:0xff9d54})
+        );
+        tentacle.position.set(Math.cos(angle)*1.0, 4.2, Math.sin(angle)*1.0);
+        tentacle.rotation.x = Math.PI/2 * 0.3;
+        tentacle.rotation.z = -angle;
+        tentacle.lookAt(Math.cos(angle)*2.5, 3.5, Math.sin(angle)*2.5);
+        group.add(tentacle);
+        // Цифра у каждого щупальца
+        const tex = this._makeDigitTexture(String(i), 0xff9d54);
+        const sign = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.5, 0.5),
+          new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide})
+        );
+        sign.position.set(Math.cos(angle)*2.6, 3.2, Math.sin(angle)*2.6);
+        sign.lookAt(0, sign.position.y, 0);
+        sign.rotateY(Math.PI);
+        group.add(sign);
+      }
+      this.hotspots.push({
+        pos: t.pos.clone().add(new THREE.Vector3(0,4.5,0)), radius:5,
+        title:'Осьминог Октапус',
+        info:'У осьминога 8 щупалец — а у восьмеричной системы 8 цифр (0–7).\n\nКаждое щупальце держит свою цифру. Цифр 8 и 9 в этой системе нет!\n\nОдна 8-ричная цифра = ровно 3 бита (триада).',
+        color:'#ff9d54'
+      });
+    }
+    if(t.system === 16){
+      // Палитра 4×4 цветных кубов
+      const palette = [
+        '#ff6b6b','#ff9d54','#fbbf24','#fff3b0',
+        '#7ee787','#4ade80','#22d3ee','#58a6ff',
+        '#3b82f6','#6366f1','#a78bfa','#d2a8ff',
+        '#ec4899','#f472b6','#fda4af','#ffffff'
+      ];
+      const labels = '0123456789ABCDEF'.split('');
+      for(let i=0;i<16;i++){
+        const row = Math.floor(i/4), col = i%4;
+        const x = (col-1.5)*0.9;
+        const y = 4 + (3-row)*0.9;
+        const cube = new THREE.Mesh(
+          new THREE.BoxGeometry(0.7, 0.7, 0.7),
+          new THREE.MeshStandardMaterial({color: palette[i], emissive: palette[i], emissiveIntensity:.3, roughness:.5})
+        );
+        cube.position.set(x, y, 0);
+        cube.castShadow = true;
+        group.add(cube);
+        // Цифра на лицевой стороне
+        const tex = this._makeDigitTexture(labels[i], 0x0a0e27);
+        const sign = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.4, 0.4),
+          new THREE.MeshBasicMaterial({map:tex, transparent:true})
+        );
+        sign.position.set(x, y, 0.36);
+        group.add(sign);
+      }
+      this.hotspots.push({
+        pos: t.pos.clone().add(new THREE.Vector3(0,5.5,0)), radius:5,
+        title:'Палитра 16 цветов',
+        info:'Это все 16 цифр шестнадцатеричной системы: 0–9, A, B, C, D, E, F.\n\nПредставь, что это палитра художника — 16 базовых красок. Когда десятичные цифры заканчиваются, на помощь приходят буквы.\n\nA=10, B=11, C=12, D=13, E=14, F=15',
+        color:'#d2a8ff'
+      });
+    }
+  },
+
+  _buildPerimeter(){
+    // Декоративные колонны по периметру
+    for(let i=0;i<8;i++){
+      const angle = (i/8)*Math.PI*2;
+      const r = 28;
+      const col = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.5, 0.6, 6, 8),
+        new THREE.MeshStandardMaterial({color:0x2a3568, roughness:.9})
+      );
+      col.position.set(Math.cos(angle)*r, 3, Math.sin(angle)*r);
+      col.castShadow = true;
+      this.scene.add(col);
+      // Огонёк сверху
+      const flame = new THREE.Mesh(
+        new THREE.SphereGeometry(0.3, 8, 6),
+        new THREE.MeshBasicMaterial({color:0xffd166})
+      );
+      flame.position.set(Math.cos(angle)*r, 6.4, Math.sin(angle)*r);
+      this.scene.add(flame);
+      const fl = new THREE.PointLight(0xffd166, 0.5, 8);
+      fl.position.copy(flame.position);
+      this.scene.add(fl);
+    }
+  },
+
+  _installControls(canvas){
+    const onKey = (e, down)=>{ this.keys[e.code] = down; };
+    document.addEventListener('keydown', e=>{ if(this.active){ onKey(e,true); if(['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft'].includes(e.code)) e.preventDefault(); } });
+    document.addEventListener('keyup',   e=>{ if(this.active) onKey(e,false); });
+    canvas.addEventListener('click', ()=>{
+      if(canvas.requestPointerLock) canvas.requestPointerLock();
+    });
+    document.addEventListener('pointerlockchange', ()=>{
+      this.active = document.pointerLockElement === canvas;
+    });
+    document.addEventListener('mousemove', e=>{
+      if(!this.active) return;
+      this.player.yaw   -= e.movementX * 0.0024;
+      this.player.pitch -= e.movementY * 0.0024;
+      this.player.pitch = Math.max(-1.5, Math.min(1.5, this.player.pitch));
+    });
+  },
+
+  _updatePlayer(dt){
+    const speed = (this.keys.ShiftLeft || this.keys.ShiftRight) ? 12 : 6;
+    const forward = new THREE.Vector3(-Math.sin(this.player.yaw), 0, -Math.cos(this.player.yaw));
+    const right   = new THREE.Vector3(Math.cos(this.player.yaw), 0, -Math.sin(this.player.yaw));
+    const move = new THREE.Vector3();
+    if(this.keys.KeyW) move.add(forward);
+    if(this.keys.KeyS) move.sub(forward);
+    if(this.keys.KeyD) move.add(right);
+    if(this.keys.KeyA) move.sub(right);
+    if(move.lengthSq()>0) move.normalize().multiplyScalar(speed*dt);
+    this.player.pos.add(move);
+
+    // Не вылезать за поле
+    this.player.pos.x = Math.max(-55, Math.min(55, this.player.pos.x));
+    this.player.pos.z = Math.max(-55, Math.min(55, this.player.pos.z));
+    this.player.pos.y = 1.7;
+
+    // Камера
+    this.camera.position.copy(this.player.pos);
+    const lookAt = new THREE.Vector3(
+      this.player.pos.x - Math.sin(this.player.yaw)*Math.cos(this.player.pitch),
+      this.player.pos.y + Math.sin(this.player.pitch),
+      this.player.pos.z - Math.cos(this.player.yaw)*Math.cos(this.player.pitch)
+    );
+    this.camera.lookAt(lookAt);
+  },
+
+  _updateHotspots(){
+    let nearest = null, nDist = Infinity;
+    for(const h of this.hotspots){
+      const d = h.pos.distanceTo(this.player.pos);
+      if(d < h.radius && d < nDist){ nearest = h; nDist = d; }
+    }
+    if(this.onTooltip){
+      if(nearest) this.onTooltip(nearest.info, nearest.title, nearest.color);
+      else this.onTooltip(null);
+    }
+  },
+
+  start(){
+    let last = performance.now();
+    const tick = ()=>{
+      const now = performance.now();
+      const dt = Math.min(0.1, (now-last)/1000); last = now;
+      this._updatePlayer(dt);
+      this._updateHotspots();
+      this.renderer.render(this.scene, this.camera);
+      this.rafId = requestAnimationFrame(tick);
+    };
+    tick();
+  },
+
+  resize(w, h){
+    if(!this.camera) return;
+    this.camera.aspect = w/h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false);
+  },
+
+  stop(){
+    if(this.rafId) cancelAnimationFrame(this.rafId);
+    if(document.exitPointerLock) document.exitPointerLock();
+  }
+};
+
+function renderPalace(){
+  const root = document.getElementById('view-palace');
+  root.innerHTML = '';
+  root.appendChild(el('h1', {}, '🏛 Дворец памяти'));
+  root.appendChild(el('p', {class:'lead'}, 'Прогуляйся по замку и закрепи мнемоники четырёх систем счисления. Управление: WASD — ходьба, мышь — обзор, Shift — бежать.'));
+
+  const wrap = el('div', {id:'palace-canvas-wrap'}, [
+    el('canvas', {id:'palace-canvas'}),
+    el('div', {class:'palace-hud', id:'palace-hud-info', html:`
+      <strong style="color:var(--gold);">Управление:</strong><br>
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — движение<br>
+      <kbd>мышь</kbd> — обзор<br>
+      <kbd>Shift</kbd> — бежать<br>
+      <kbd>Esc</kbd> — выход<br>
+      <em style="color:var(--text-dim);font-size:.8rem;">Подойди к башням — увидишь подсказки.</em>
+    `}),
+    el('div', {class:'palace-tooltip', id:'palace-tooltip'}),
+    el('div', {class:'palace-start-overlay', id:'palace-start'}, [
+      el('div', {style:'max-width:480px;padding:24px;'}, [
+        el('div', {style:'font-size:5rem;'}, '🏰'),
+        el('h3', {}, 'Войти во Дворец Памяти'),
+        el('p', {style:'color:var(--text-dim);margin:14px 0;'}, 'Кликни в любое место канваса — браузер заблокирует курсор для обзора. Чтобы выйти — нажми Esc.'),
+        el('button', {class:'btn'}, '▶ Войти'),
+      ]),
+    ]),
+  ]);
+  root.appendChild(wrap);
+
+  const canvas = wrap.querySelector('#palace-canvas');
+  const startOv = wrap.querySelector('#palace-start');
+  const tipEl = wrap.querySelector('#palace-tooltip');
+
+  const tooltip = {
+    show(text, title, color){
+      tipEl.innerHTML = '';
+      tipEl.appendChild(el('h4', {style:color?'color:'+color:''}, title||''));
+      tipEl.appendChild(el('div', {style:'white-space:pre-line;'}, text));
+      tipEl.style.borderColor = color || 'var(--gold)';
+      tipEl.style.left = '14px';
+      tipEl.style.top = 'auto';
+      tipEl.style.bottom = '14px';
+      tipEl.style.right = 'auto';
+      tipEl.classList.add('show');
+    },
+    hide(){ tipEl.classList.remove('show'); }
+  };
+
+  function startPalace(){
+    startOv.style.display = 'none';
+    Palace.init(canvas, tooltip);
+    canvas.click(); // запрос pointerlock
+    Palace.start();
+  }
+  startOv.onclick = startPalace;
+
+  // Resize
+  const ro = new ResizeObserver(()=>{
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    Palace.resize(w, h);
+  });
+  ro.observe(wrap);
+}
+
+/* ============================================================
+   ТРЕНАЖЁР
+   ============================================================ */
+const TaskTypes = {
+  d2b: { label:'Десятичное → Двоичное (10→2)', from:10, to:2, color:'var(--sys-2)' },
+  b2d: { label:'Двоичное → Десятичное (2→10)', from:2, to:10, color:'var(--sys-10)' },
+  d2o: { label:'Десятичное → Восьмеричное (10→8)', from:10, to:8, color:'var(--sys-8)' },
+  o2d: { label:'Восьмеричное → Десятичное (8→10)', from:8, to:10, color:'var(--sys-10)' },
+  d2h: { label:'Десятичное → 16-ричное (10→16)', from:10, to:16, color:'var(--sys-16)' },
+  h2d: { label:'16-ричное → Десятичное (16→10)', from:16, to:10, color:'var(--sys-10)' },
+  b2o: { label:'Двоичное → Восьмеричное (триады)', from:2, to:8, color:'var(--sys-8)' },
+  b2h: { label:'Двоичное → 16-ричное (тетрады)', from:2, to:16, color:'var(--sys-16)' },
+  add: { label:'Двоичное сложение', from:'add', to:2, color:'var(--accent)' },
+  sub: { label:'Двоичное вычитание', from:'sub', to:2, color:'var(--accent)' },
+};
+
+function genTask(type, level){
+  const max = level === 'easy' ? 31 : level === 'med' ? 255 : 1023;
+  if(type==='add' || type==='sub'){
+    const a = randInt(2, max), b = randInt(1, type==='sub' ? a-1 : max);
+    const aBin = a.toString(2), bBin = b.toString(2);
+    const ans = (type==='add' ? a+b : a-b).toString(2);
+    const expl = type==='add'
+      ? `${aBin}₂ + ${bBin}₂\n= ${a} + ${b} = ${a+b}\n= ${ans}₂`
+      : `${aBin}₂ − ${bBin}₂\n= ${a} − ${b} = ${a-b}\n= ${ans}₂`;
+    return {
+      q: `${aBin}₂ ${type==='add'?'+':'−'} ${bBin}₂ = ?₂`,
+      ans, base:2, expl,
+    };
+  }
+  const meta = TaskTypes[type];
+  const n = randInt(2, max);
+  const fromStr = meta.from === 10 ? String(n) : n.toString(meta.from).toUpperCase();
+  const ansStr = meta.to === 10 ? String(n) : n.toString(meta.to).toUpperCase();
+  let expl = '';
+  if(meta.from === 10){
+    // деление на основание
+    let cur = n;
+    const rows = [];
+    while(cur > 0){
+      const r = cur % meta.to;
+      const sym = r >= 10 ? String.fromCharCode(55+r) : String(r);
+      rows.push(`${cur} : ${meta.to} = ${Math.floor(cur/meta.to)} (ост ${sym})`);
+      cur = Math.floor(cur/meta.to);
+    }
+    expl = `Делим на ${meta.to}, остатки читаем снизу вверх:\n${rows.join('\n')}\n→ ${ansStr}`;
+  } else if(meta.to === 10){
+    // развёрнутая запись
+    const digits = fromStr.split('');
+    const parts = digits.map((d, i)=>{
+      const power = digits.length-1-i;
+      const v = parseInt(d, meta.from);
+      return `${v}·${meta.from}^${power}`;
+    });
+    const sums = digits.map((d,i)=>{
+      const power = digits.length-1-i;
+      const v = parseInt(d, meta.from);
+      return v * Math.pow(meta.from, power);
+    });
+    expl = `Развёрнутая запись:\n${parts.join(' + ')}\n= ${sums.join(' + ')} = ${n}`;
+  } else if(meta.from === 2 && meta.to === 8){
+    // триады
+    const padded = fromStr.padStart(Math.ceil(fromStr.length/3)*3, '0');
+    const triads = padded.match(/.{3}/g);
+    const oct = triads.map(t=>parseInt(t,2)).join('');
+    expl = `Группы по 3 бита (справа): ${triads.join(' | ')}\nКаждая триада → одна 8-ричная цифра\n${triads.map(t=>t+'→'+parseInt(t,2)).join(', ')}\n= ${oct}`;
+  } else if(meta.from === 2 && meta.to === 16){
+    const padded = fromStr.padStart(Math.ceil(fromStr.length/4)*4, '0');
+    const tetrads = padded.match(/.{4}/g);
+    const hex = tetrads.map(t=>parseInt(t,2).toString(16).toUpperCase()).join('');
+    expl = `Группы по 4 бита (справа): ${tetrads.join(' | ')}\nКаждая тетрада → одна 16-ричная цифра\n${tetrads.map(t=>t+'→'+parseInt(t,2).toString(16).toUpperCase()).join(', ')}\n= ${hex}`;
+  }
+  return {
+    q: `${fromStr}${meta.from===10?'₁₀':meta.from===2?'₂':meta.from===8?'₈':'₁₆'} = ?${meta.to===10?'₁₀':meta.to===2?'₂':meta.to===8?'₈':'₁₆'}`,
+    ans: ansStr,
+    base: meta.to,
+    expl,
+  };
+}
+
+function renderTrainer(){
+  const root = document.getElementById('view-trainer');
+  root.innerHTML='';
+  root.appendChild(el('h1', {}, '🎯 Тренажёр'));
+  root.appendChild(el('p', {class:'lead'}, 'Бесконечный генератор задач с проверкой и пошаговыми подсказками. Выбери тип, сложность и тренируйся!'));
+
+  // Статистика
+  const stats = State.progress.trainerStats;
+  const total = stats.correct + stats.wrong;
+  const acc = total ? Math.round(stats.correct/total*100) : 0;
+  root.appendChild(el('div', {class:'trainer-stats'}, [
+    statCard(stats.correct, 'Решено верно'),
+    statCard(stats.wrong, 'Ошибок'),
+    statCard(acc + '%', 'Точность'),
+  ]));
+
+  // Настройка
+  let curType = 'd2b';
+  let curLevel = 'easy';
+  let curTask = null;
+
+  const settings = el('div', {class:'card'}, [
+    el('h3', {}, 'Настройки'),
+    el('div', {style:'display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;'}, [
+      el('div', {}, [
+        el('label', {style:'display:block;color:var(--text-dim);font-size:.85rem;margin-bottom:4px;'}, 'Тип задач:'),
+        (function(){
+          const sel = el('select', {style:'width:100%;background:var(--bg-soft);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:inherit;'});
+          for(const [k, t] of Object.entries(TaskTypes)){
+            sel.appendChild(el('option', {value:k}, t.label));
+          }
+          sel.onchange = ()=>{ curType = sel.value; nextTask(); };
+          return sel;
+        })(),
+      ]),
+      el('div', {}, [
+        el('label', {style:'display:block;color:var(--text-dim);font-size:.85rem;margin-bottom:4px;'}, 'Сложность:'),
+        el('div', {style:'display:flex;gap:6px;'}, ['easy','med','hard'].map(L=>{
+          const lab = {easy:'Лёгкий',med:'Средний',hard:'Сложный'}[L];
+          const btn = el('button', {class:'btn '+(L==='easy'?'':'btn-secondary'), 'data-level':L,
+            style:'flex:1;padding:8px;font-size:.9rem;', onclick:()=>{
+              curLevel = L;
+              settings.querySelectorAll('button[data-level]').forEach(b=>{
+                b.className = 'btn ' + (b.dataset.level === L ? '' : 'btn-secondary');
+              });
+              nextTask();
+            }
+          }, lab);
+          return btn;
+        })),
+      ]),
+    ]),
+  ]);
+  root.appendChild(settings);
+
+  // Карточка задачи
+  const card = el('div', {class:'task-card', id:'trainer-card'});
+  root.appendChild(card);
+
+  function nextTask(){
+    curTask = genTask(curType, curLevel);
+    card.innerHTML='';
+    card.appendChild(el('div', {style:'color:var(--text-dim);font-size:.85rem;'}, TaskTypes[curType] ? TaskTypes[curType].label : 'Задача'));
+    card.appendChild(el('div', {class:'task-q', style:'margin:10px 0;'}, curTask.q));
+
+    const inp = el('input', {type:'text', style:'width:200px;font-size:1.2rem;text-align:center;letter-spacing:3px;', placeholder:'твой ответ'});
+    const submit = el('button', {class:'btn'}, 'Проверить');
+    const hint = el('button', {class:'btn btn-secondary'}, '💡 Подсказка');
+    const next = el('button', {class:'btn btn-ghost'}, '➡ Следующая');
+    const fb = el('div', {class:'task-feedback'});
+
+    submit.onclick = ()=>{
+      const a = inp.value.trim().toUpperCase();
+      if(!a){ inp.focus(); return; }
+      const correct = a === curTask.ans;
+      State.progress.trainerStats[correct?'correct':'wrong']++;
+      const t = State.progress.trainerStats.byType[curType] || {correct:0, wrong:0};
+      t[correct?'correct':'wrong']++;
+      State.progress.trainerStats.byType[curType] = t;
+      State.save();
+      fb.className = 'task-feedback show ' + (correct?'correct':'wrong');
+      fb.textContent = correct
+        ? '✓ Правильно! Ответ: ' + curTask.ans
+        : '✗ Неверно. Правильный ответ: ' + curTask.ans;
+      submit.disabled = true;
+      // Перерисовать статистику
+      const sNum = root.querySelectorAll('.stat-num');
+      const tot = State.progress.trainerStats.correct + State.progress.trainerStats.wrong;
+      sNum[0].textContent = State.progress.trainerStats.correct;
+      sNum[1].textContent = State.progress.trainerStats.wrong;
+      sNum[2].textContent = (tot ? Math.round(State.progress.trainerStats.correct/tot*100) : 0) + '%';
+    };
+    hint.onclick = ()=>{
+      fb.className = 'task-feedback show hint';
+      fb.innerHTML = '<strong>💡 Решение:</strong><br><pre style="white-space:pre-wrap;font-family:Fira Code,monospace;font-size:.92rem;margin-top:6px;">'+curTask.expl+'</pre>';
+    };
+    next.onclick = nextTask;
+    inp.addEventListener('keyup', e=>{ if(e.key==='Enter') submit.click(); });
+
+    card.appendChild(el('div', {style:'display:flex;gap:10px;flex-wrap:wrap;align-items:center;'}, [
+      el('span', {style:'color:var(--text-dim);'}, 'Ответ:'),
+      inp, submit, hint, next,
+    ]));
+    card.appendChild(fb);
+    setTimeout(()=>inp.focus(), 50);
+  }
+
+  nextTask();
+}
+
+/* ============================================================
+   ЭКЗАМЕН
+   ============================================================ */
+function renderExam(){
+  const root = document.getElementById('view-exam');
+  root.innerHTML='';
+  root.appendChild(el('h1', {}, '🎓 Финальный экзамен'));
+  root.appendChild(el('p', {class:'lead'}, '20 случайных задач по всему курсу. После завершения получишь оценку по 5-балльной шкале.'));
+
+  const best = State.progress.examBest;
+
+  // Стартовый экран
+  const startScreen = el('div', {class:'card', id:'exam-start'}, [
+    el('h2', {}, 'Готов сдавать экзамен?'),
+    el('div', {class:'card-grid', style:'margin:14px 0;'}, [
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {style:'font-size:2rem;'}, '📋'),
+        el('div', {style:'font-weight:600;color:var(--gold);'}, '20 задач'),
+        el('div', {style:'color:var(--text-dim);font-size:.9rem;'}, 'из всех тем курса'),
+      ]),
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {style:'font-size:2rem;'}, '⏱'),
+        el('div', {style:'font-weight:600;color:var(--gold);'}, '15 минут'),
+        el('div', {style:'color:var(--text-dim);font-size:.9rem;'}, 'таймер'),
+      ]),
+      el('div', {class:'card', style:'text-align:center;'}, [
+        el('div', {style:'font-size:2rem;'}, '⭐'),
+        el('div', {style:'font-weight:600;color:var(--gold);'}, '5-балльная'),
+        el('div', {style:'color:var(--text-dim);font-size:.9rem;'}, 'школьная оценка'),
+      ]),
+    ]),
+    el('div', {class:'callout warn'}, [
+      el('strong', {}, '⚠️ Внимание: '),
+      'После начала экзамена изменить ответы нельзя. Подсказки не предусмотрены — это итоговая проверка знаний.',
+    ]),
+    best ? el('div', {class:'callout tip'}, [
+      el('strong', {}, '🏆 Твой лучший результат: '),
+      el('span', {}, best.score + '/' + best.total + ' (' + best.grade + ')'),
+      el('span', {style:'color:var(--text-dim);font-size:.85rem;margin-left:8px;'}, 'от ' + best.date),
+    ]) : null,
+    el('div', {style:'text-align:center;margin-top:18px;'}, [
+      el('button', {class:'btn', style:'font-size:1.1rem;padding:14px 28px;', onclick:startExam}, '▶ Начать экзамен'),
+    ]),
+  ]);
+  root.appendChild(startScreen);
+
+  function startExam(){
+    // Генерируем 20 задач из разных типов
+    const types = ['d2b','b2d','d2o','o2d','d2h','h2d','b2o','b2h','add','sub'];
+    const tasks = [];
+    for(let i=0;i<20;i++){
+      const t = types[i % types.length];
+      const lvl = i < 7 ? 'easy' : i < 14 ? 'med' : 'hard';
+      tasks.push({type:t, ...genTask(t, lvl)});
+    }
+
+    let answers = new Array(20).fill('');
+    let timeLeft = 15*60; // секунд
+    let timerId = null;
+
+    root.innerHTML='';
+    root.appendChild(el('h1', {}, '🎓 Экзамен — 20 задач'));
+
+    const timerDiv = el('div', {class:'card', style:'text-align:center;display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;'}, [
+      el('div', {}, [
+        el('div', {style:'color:var(--text-dim);font-size:.85rem;'}, 'Осталось времени'),
+        el('div', {id:'exam-timer', style:'font-size:2rem;font-weight:700;color:var(--gold);font-family:monospace;'}, '15:00'),
+      ]),
+      el('div', {}, [
+        el('div', {style:'color:var(--text-dim);font-size:.85rem;'}, 'Прогресс'),
+        el('div', {id:'exam-progress', style:'font-size:2rem;font-weight:700;color:var(--gold);'}, '0 / 20'),
+      ]),
+      el('button', {class:'btn btn-success', style:'font-size:1rem;padding:12px 24px;', onclick:()=>finish(false)}, '✓ Сдать'),
+    ]);
+    root.appendChild(timerDiv);
+
+    // Список задач
+    const list = el('div', {class:'lesson-content'});
+    tasks.forEach((task, i)=>{
+      const inp = el('input', {type:'text', style:'width:200px;font-size:1.1rem;text-align:center;letter-spacing:3px;', placeholder:'ответ'});
+      inp.oninput = ()=>{
+        answers[i] = inp.value.trim().toUpperCase();
+        document.getElementById('exam-progress').textContent = answers.filter(x=>x).length + ' / 20';
+      };
+      const card = el('div', {class:'task-card'}, [
+        el('div', {style:'color:var(--text-dim);font-size:.85rem;'}, 'Задача ' + (i+1)),
+        el('div', {class:'task-q', style:'margin:10px 0;'}, task.q),
+        inp,
+      ]);
+      list.appendChild(card);
+    });
+    root.appendChild(list);
+
+    function tick(){
+      timeLeft--;
+      const m = Math.floor(timeLeft/60), s = timeLeft%60;
+      const tEl = document.getElementById('exam-timer');
+      if(tEl){
+        tEl.textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+        if(timeLeft < 60) tEl.style.color = 'var(--error)';
+      }
+      if(timeLeft <= 0){
+        clearInterval(timerId);
+        finish(true);
+      }
+    }
+    timerId = setInterval(tick, 1000);
+
+    function finish(timeOut){
+      clearInterval(timerId);
+      let correct = 0;
+      const review = [];
+      tasks.forEach((t, i)=>{
+        const ok = (answers[i]||'').toUpperCase() === t.ans.toUpperCase();
+        if(ok) correct++;
+        review.push({task:t, given:answers[i], ok});
+      });
+      const score = correct;
+      const total = tasks.length;
+      const pct = correct/total;
+      const grade = pct >= 0.9 ? '5 (отлично)' : pct >= 0.75 ? '4 (хорошо)' : pct >= 0.5 ? '3 (удовлетворительно)' : '2 (неудовлетворительно)';
+      // Сохранить лучший результат
+      if(!State.progress.examBest || State.progress.examBest.score < correct){
+        State.progress.examBest = { score:correct, total, grade, date:new Date().toLocaleDateString('ru-RU') };
+        State.save();
+      }
+      // Показать результаты
+      root.innerHTML = '';
+      root.appendChild(el('h1', {}, '🎓 Результаты экзамена'));
+      const big = pct >= 0.9 ? '🏆' : pct >= 0.75 ? '🥈' : pct >= 0.5 ? '🥉' : '😢';
+      root.appendChild(el('div', {class:'card', style:'text-align:center;background:linear-gradient(135deg, #1a2151 0%, #2a3568 100%);border:2px solid var(--gold);'}, [
+        el('div', {style:'font-size:5rem;'}, big),
+        el('div', {style:'font-size:3rem;color:var(--gold);font-weight:700;'}, correct + ' из ' + total),
+        el('div', {style:'font-size:1.3rem;margin-top:10px;'}, grade),
+        el('div', {style:'color:var(--text-dim);margin-top:14px;'}, timeOut ? 'Время вышло — экзамен сдан автоматически.' : 'Экзамен завершён по твоей команде.'),
+      ]));
+      // Разбор ошибок
+      const wrong = review.filter(r=>!r.ok);
+      if(wrong.length){
+        root.appendChild(el('div', {class:'card'}, [
+          el('h2', {}, '❌ Разбор ошибок (' + wrong.length + ')'),
+          ...wrong.map(r => el('div', {class:'task-card'}, [
+            el('div', {class:'task-q', style:'margin-bottom:8px;'}, r.task.q),
+            el('div', {style:'color:var(--error);'}, 'Твой ответ: ' + (r.given || '(пусто)')),
+            el('div', {style:'color:var(--success);'}, 'Правильно: ' + r.task.ans),
+            el('div', {class:'callout tip', style:'margin-top:8px;'}, [
+              el('strong', {}, '💡 Решение:'),
+              el('pre', {style:'white-space:pre-wrap;font-family:Fira Code,monospace;font-size:.9rem;margin-top:4px;'}, r.task.expl),
+            ]),
+          ])),
+        ]));
+      } else {
+        root.appendChild(el('div', {class:'callout tip'}, [
+          el('strong', {}, '🎉 Все задачи решены верно! '),
+          'Поздравляем, ты отлично знаешь системы счисления!',
+        ]));
+      }
+      root.appendChild(el('div', {style:'text-align:center;margin:24px 0;'}, [
+        el('button', {class:'btn', onclick:renderExam}, '↻ Сдать ещё раз'),
+        el('button', {class:'btn btn-ghost', style:'margin-left:10px;', onclick:()=>showView('home')}, '🏠 На главную'),
+      ]));
+    }
+  }
+}
+
+/* ============================================================
+   ШПАРГАЛКА (CHEAT SHEET)
+   ============================================================ */
+function renderCheatsheet(){
+  const root = document.getElementById('view-cheatsheet');
+  root.innerHTML='';
+  root.appendChild(el('h1', {}, '📋 Шпаргалка'));
+  root.appendChild(el('p', {class:'lead'}, 'Все ключевые формулы, таблицы и мнемоники в одном месте. Кликай по карточкам, чтобы перевернуть.'));
+
+  // Карточки-мнемоники
+  root.appendChild(el('h2', {}, '🧠 Карточки-мнемоники'));
+  const flips = [
+    { icon:'🖐', title:'10 — десятичная', back:'10 цифр (0–9), потому что у нас 10 пальцев. Веса разрядов: 1, 10, 100, 1 000…' },
+    { icon:'💡', title:'2 — двоичная', back:'2 цифры (0, 1) = «выкл / вкл». Язык компьютера. Веса: 1, 2, 4, 8, 16, 32, 64, 128.' },
+    { icon:'🐙', title:'8 — восьмеричная', back:'8 цифр (0–7) = 8 щупалец осьминога. Одна цифра = 3 бита (триада). Веса: 1, 8, 64, 512.' },
+    { icon:'🎨', title:'16 — шестнадцатеричная', back:'16 цифр (0–9, A–F) = палитра художника. Одна цифра = 4 бита (тетрада). A=10, B=11, ... F=15. Веса: 1, 16, 256, 4096.' },
+    { icon:'➗', title:'10 → q (любое)', back:'Делим на q, записываем остатки. Когда частное = 0 — читаем остатки СНИЗУ ВВЕРХ.' },
+    { icon:'⚖️', title:'q → 10', back:'Развёрнутая запись: a·qⁿ + b·qⁿ⁻¹ + ... Складываем веса, где стоят ненулевые цифры.' },
+    { icon:'✂️', title:'2 → 8', back:'Бьём биты на ТРИАДЫ справа налево. Каждая триада → одна 8-ричная цифра.' },
+    { icon:'✂️', title:'2 → 16', back:'Бьём биты на ТЕТРАДЫ справа налево. Каждая тетрада → одна 16-ричная цифра.' },
+    { icon:'➕', title:'1+1 в двоичной', back:'1+1 = 10₂. Текущий разряд = 0, в следующий — перенос 1.' },
+    { icon:'×️', title:'×2 в двоичной', back:'Умножение на 2 = сдвиг ВЛЕВО. Деление на 2 = сдвиг ВПРАВО. Самые быстрые операции.' },
+    { icon:'📜', title:'Позиционная', back:'Значение зависит от позиции. 222 = 200+20+2. Цифра «играет роль» в зависимости от разряда.' },
+    { icon:'🧱', title:'Непозиционная', back:'Значение фиксированное. XXX = 30 (3×10). Перестановка одинаковых цифр ничего не меняет.' },
+  ];
+  root.appendChild(el('div', {class:'flip-grid'}, flips.map(f =>
+    el('div', {class:'flip-card', onclick:e => e.currentTarget.classList.toggle('flipped')}, [
+      el('div', {class:'flip-inner'}, [
+        el('div', {class:'flip-face flip-front'}, [
+          el('div', {class:'flip-icon'}, f.icon),
+          el('div', {class:'flip-title'}, f.title),
+          el('div', {style:'color:var(--text-dim);font-size:.8rem;margin-top:8px;'}, '↻ нажми, чтобы перевернуть'),
+        ]),
+        el('div', {class:'flip-face flip-back'}, [
+          el('div', {style:'font-size:.95rem;line-height:1.55;'}, f.back),
+        ]),
+      ]),
+    ])
+  )));
+
+  // Таблица степеней 2
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '⚡ Степени 2 (выучи!)'),
+    el('div', {style:'overflow-x:auto;'}, [
+      el('table', {class:'std', style:'min-width:560px;'}, [
+        el('thead', {}, [
+          el('tr', {}, ['n','2ⁿ','2ⁿ','n','2ⁿ'].map(c=>el('th', {}, c))),
+        ]),
+        el('tbody', {}, [
+          ['0','1','—','8','256'],
+          ['1','2','—','9','512'],
+          ['2','4','—','10','1 024 (К)'],
+          ['3','8','—','11','2 048'],
+          ['4','16','—','12','4 096'],
+          ['5','32','—','13','8 192'],
+          ['6','64','—','14','16 384'],
+          ['7','128','—','20','1 048 576 (М)'],
+        ].map(row => el('tr', {}, row.map((c,i)=>el('td', {style:i===2?'background:var(--bg-deep);':''}, c)))),
+      ]),
+    ]),
+  ]));
+
+  // Триады и тетрады
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🔢 Триады (для 8) и Тетрады (для 16)'),
+    el('div', {style:'display:grid;grid-template-columns:1fr 1fr;gap:14px;'}, [
+      el('div', {}, [
+        el('h3', {style:'color:var(--sys-8);'}, 'Триады'),
+        el('table', {class:'std'}, [
+          el('thead', {}, [el('tr', {}, [el('th', {}, 'Биты'), el('th', {style:'color:var(--sys-8);'}, 'Цифра 8')])]),
+          el('tbody', {}, Array.from({length:8}, (_,i)=>i).map(n => el('tr', {}, [
+            el('td', {}, n.toString(2).padStart(3,'0')),
+            el('td', {style:'color:var(--sys-8);font-weight:700;'}, String(n)),
+          ]))),
+        ]),
+      ]),
+      el('div', {}, [
+        el('h3', {style:'color:var(--sys-16);'}, 'Тетрады'),
+        el('table', {class:'std'}, [
+          el('thead', {}, [el('tr', {}, [el('th', {}, 'Биты'), el('th', {style:'color:var(--sys-16);'}, 'Цифра 16')])]),
+          el('tbody', {}, Array.from({length:16}, (_,i)=>i).map(n => el('tr', {}, [
+            el('td', {}, n.toString(2).padStart(4,'0')),
+            el('td', {style:'color:var(--sys-16);font-weight:700;'}, n.toString(16).toUpperCase()),
+          ]))),
+        ]),
+      ]),
+    ]),
+  ]));
+
+  // Универсальные правила
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '🎯 Шпаргалка алгоритмов'),
+    el('div', {class:'card-grid'}, [
+      el('div', {class:'card', style:'border-color:var(--sys-2);'}, [
+        el('h3', {style:'color:var(--sys-2);'}, '10 → q'),
+        el('ol', {style:'margin-left:20px;'}, [
+          el('li', {}, 'Делим число на q'),
+          el('li', {}, 'Записываем целое и остаток'),
+          el('li', {}, 'Повторяем с целым'),
+          el('li', {}, 'Когда целое = 0 — читаем остатки СНИЗУ ВВЕРХ'),
+        ]),
+      ]),
+      el('div', {class:'card', style:'border-color:var(--sys-10);'}, [
+        el('h3', {style:'color:var(--sys-10);'}, 'q → 10'),
+        el('ol', {style:'margin-left:20px;'}, [
+          el('li', {html:'Каждую цифру умножаем на q^(номер разряда)'}),
+          el('li', {}, 'Младший (правый) разряд — это q⁰ = 1'),
+          el('li', {}, 'Складываем все произведения'),
+        ]),
+      ]),
+      el('div', {class:'card', style:'border-color:var(--sys-8);'}, [
+        el('h3', {style:'color:var(--sys-8);'}, '2 → 8'),
+        el('ol', {style:'margin-left:20px;'}, [
+          el('li', {}, 'Бьём на группы по 3 бита справа'),
+          el('li', {}, 'Дополняем нулями слева'),
+          el('li', {}, 'Каждую триаду заменяем 8-ричной цифрой'),
+        ]),
+      ]),
+      el('div', {class:'card', style:'border-color:var(--sys-16);'}, [
+        el('h3', {style:'color:var(--sys-16);'}, '2 → 16'),
+        el('ol', {style:'margin-left:20px;'}, [
+          el('li', {}, 'Бьём на группы по 4 бита справа'),
+          el('li', {}, 'Дополняем нулями слева'),
+          el('li', {}, 'Каждую тетраду заменяем 16-ричной цифрой'),
+        ]),
+      ]),
+      el('div', {class:'card', style:'border-color:var(--accent);'}, [
+        el('h3', {style:'color:var(--accent);'}, '8/16 → 2'),
+        el('ol', {style:'margin-left:20px;'}, [
+          el('li', {}, 'Каждую цифру разворачиваем в её триаду/тетраду'),
+          el('li', {}, '0₈ = 000, 7₈ = 111 (3 бита)'),
+          el('li', {}, '0₁₆ = 0000, F₁₆ = 1111 (4 бита)'),
+        ]),
+      ]),
+      el('div', {class:'card', style:'border-color:var(--gold);'}, [
+        el('h3', {style:'color:var(--gold);'}, 'Двоичная арифметика'),
+        el('div', {style:'font-family:monospace;font-size:.95rem;line-height:1.8;'}, [
+          el('div', {}, '0+0=0, 0+1=1, 1+0=1, 1+1=10 (перенос!)'),
+          el('div', {}, '0×0=0, 0×1=0, 1×0=0, 1×1=1'),
+          el('div', {style:'margin-top:6px;color:var(--accent);'}, '×2 = сдвиг влево'),
+          el('div', {style:'color:var(--accent);'}, ':2 = сдвиг вправо'),
+        ]),
+      ]),
+    ]),
+  ]));
+
+  // Развёрнутая запись (формула)
+  root.appendChild(el('div', {class:'lesson-section'}, [
+    el('h2', {}, '📐 Главная формула'),
+    el('div', {class:'callout', style:'text-align:center;font-size:1.2rem;font-family:monospace;line-height:2;'}, [
+      el('div', {style:'color:var(--gold);font-size:1.4rem;'}, 'Aᵩ = aₙqⁿ + aₙ₋₁qⁿ⁻¹ + ... + a₁q¹ + a₀q⁰'),
+      el('div', {style:'color:var(--text-dim);font-size:.9rem;'}, 'A — число, q — основание, aᵢ — цифры (от 0 до q−1)'),
+    ]),
+    el('p', {style:'text-align:center;color:var(--text-dim);'}, 'Эта формула универсальна для ЛЮБОЙ позиционной системы счисления.'),
+  ]));
+}
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ — далее каждый модуль монтирует свой UI
+   ============================================================ */
+State.load();
+refreshProgressLabel();
+renderHome();
+renderLessonsHub();
+renderPalace();
+renderTrainer();
+renderExam();
+renderCheatsheet();
+
+// Заглушки — будут заменены конкретными модулями ниже
+window.Modules = {};
+
+</script>
+
+</body>
+</html>
